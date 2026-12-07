@@ -1,0 +1,75 @@
+# Aquira Planner: every parameter of the simulated world and the planner.
+# All values are assumptions for a synthetic city. None are measured.
+
+city:
+  rows: 25                 # zones north-south (2 km each)
+  cols: 12                 # zones east-west (2 km each); column 0 is the coast
+  zone_km: 2.0
+  origin_lat: 21.30        # stylised placement over Jeddah
+  origin_lon: 39.105
+  depot_row: 12
+  depot_col: 6
+
+fleet:
+  n_cars: 3
+  night_hours: 8.0
+  scan_speed_kmh: 30.0
+  travel_speed_kmh: 40.0
+  active_scan_hours: 0.5
+
+leaks:
+  births_per_night: 2.0    # citywide average
+  initial_live: 40
+  size_probs: {small: 0.50, medium: 0.35, large: 0.15}
+  surface_prob: {small: 0.20, medium: 0.50, large: 0.90}
+  surface_delay_mean: {small: 12, medium: 6, large: 2}
+  alarm_prob: {small: 0.0, medium: 0.4, large: 0.7}
+  hint_prob: 0.20          # hidden leak gets a crew note ("damp soil, no source")
+  deteriorating_share: 0.08  # zones that got worse recently; history does not show it yet
+  deteriorating_boost: 3.0
+
+radar:
+  base: {small: 0.45, medium: 0.70, large: 0.90}
+  ground: {sand: 1.0, clay: 0.7, saline: 0.4}
+  passive_with_baseline: 0.85
+  passive_first_pass: 0.30
+  comparability_floor: 0.6          # detection multiplier at full mismatch
+  mismatch_weights: {rain: 0.5, irrigation: 0.3, tide: 0.2}
+  false_alarm_rate: 0.06            # per passive zone scan, matched conditions
+  false_alarm_mismatch_mult: 2.0    # rate x (1 + mult x mismatch)
+  false_alarm_irrigation_mult: 2.0
+  ticket_threshold: 0.7
+  rescan_threshold: 0.4
+  baseline_expiry_days: 21
+  passes_kept: 3
+
+planner:
+  cadence_days: 14
+  signal_factors:          # odds multipliers applied by score_zones
+    water_on_surface: 6.0
+    damp_soil_no_source: 4.0
+    low_pressure: 3.0
+    corrosion_nearby: 1.5
+    irrigation_runoff: 0.3
+  candidates_considered: 90
+  max_tool_calls: 15
+
+world_events:
+  rain_prob: 0.04
+  irrigated_share: 0.25
+  closures_per_day: 0.5
+  false_alarms_per_day: 0.7
+  irrigation_complaints_per_day: 2.0
+  chatter_per_day: 1.5
+  injection_day: 9
+  arabic_share: 0.35
+
+llm:
+  provider: anthropic
+  planner_model: claude-sonnet-5-5
+  intake_model: claude-haiku-5-5
+  max_tokens: 4000
+
+sim:
+  days: 30
+  seeds: [11, 22, 33]

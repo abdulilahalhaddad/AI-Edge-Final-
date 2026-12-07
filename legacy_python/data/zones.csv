@@ -1,0 +1,301 @@
+zone_id,row,col,neighbourhood,landmark,landmark_ar,lat,lon,pipe_km,material,median_age_years,depth_m,ground,pressure_band,irrigated,leaks_last_5y,h_est
+Z001,0,0,Al Khumrah,Al Noor Petrol Station,محطة وقود النور,21.30900900900901,39.11466183574879,49.4,ductile iron,39.4,1.6,saline,normal,False,15,0.008410197888482655
+Z002,0,1,Al Khumrah,Al Amal Market,سوق الأمل,21.30900900900901,39.13398550724637,30.1,ductile iron,39.2,2.6,saline,high,False,15,0.00919155060057837
+Z003,0,2,Al Khumrah,Al Fajr Mall,مجمع الفجر,21.30900900900901,39.15330917874396,49.6,ductile iron,42.6,2.0,sand,low,False,12,0.007072946905870773
+Z004,0,3,Al Khumrah,Al Wurud Clinic,مستوصف الورود,21.30900900900901,39.17263285024154,40.6,ductile iron,40.5,2.9,sand,normal,False,29,0.013633261655086874
+Z005,0,4,Petromin,Al Salam Bakery,مخبز السلام,21.30900900900901,39.19195652173913,34.5,ductile iron,30.4,1.9,sand,low,False,11,0.005812609959850517
+Z006,0,5,Petromin,Al Safwa Pharmacy,صيدلية الصفوة,21.30900900900901,39.21128019323671,31.9,ductile iron,38.1,1.2,sand,normal,False,14,0.007921210834835784
+Z007,0,6,Petromin,Al Bayan Market,سوق البيان,21.30900900900901,39.2306038647343,48.6,ductile iron,35.7,2.2,sand,normal,False,11,0.006610520453769206
+Z008,0,7,Petromin,Al Waha Clinic,مستوصف الواحة,21.30900900900901,39.24992753623188,37.7,ductile iron,49.1,0.8,sand,normal,False,11,0.00806133670382048
+Z009,0,8,Al Mahjar,Al Noor Pharmacy,صيدلية النور,21.30900900900901,39.26925120772947,43.2,ductile iron,29.4,1.9,sand,normal,False,11,0.006121671299112914
+Z010,0,9,Al Mahjar,Al Nakheel Mosque,مسجد النخيل,21.30900900900901,39.28857487922705,34.8,ductile iron,23.3,1.3,sand,normal,False,10,0.005371072957694297
+Z011,0,10,Al Mahjar,Al Rahma Petrol Station,محطة وقود الرحمة,21.30900900900901,39.30789855072464,21.0,PVC,33.3,0.8,sand,high,False,13,0.007644969111641504
+Z012,0,11,Al Mahjar,Al Salam Mall,مجمع السلام,21.30900900900901,39.32722222222222,31.8,ductile iron,31.2,1.9,sand,high,False,12,0.007230483421052145
+Z013,1,0,Al Khumrah,Al Bayan Mosque,مسجد البيان,21.32702702702703,39.11466183574879,34.9,ductile iron,39.2,2.7,saline,normal,False,14,0.008025522936188023
+Z014,1,1,Al Khumrah,Al Bahr Mosque,مسجد البحر,21.32702702702703,39.13398550724637,36.8,ductile iron,38.2,0.9,saline,normal,False,9,0.0061040532451828245
+Z015,1,2,Al Khumrah,Al Salam Clinic,مستوصف السلام,21.32702702702703,39.15330917874396,33.1,ductile iron,39.7,1.7,sand,normal,False,17,0.009170100827171042
+Z016,1,3,Al Khumrah,Al Huda Clinic,مستوصف الهدى,21.32702702702703,39.17263285024154,27.1,ductile iron,38.4,1.9,sand,normal,True,16,0.008679876791973544
+Z017,1,4,Petromin,Al Andalus Roundabout,دوار الأندلس,21.32702702702703,39.19195652173913,25.7,ductile iron,28.9,2.4,sand,high,False,9,0.005925477497274898
+Z018,1,5,Petromin,Al Nahda Pharmacy,صيدلية النهضة,21.32702702702703,39.21128019323671,46.7,ductile iron,33.4,0.6,sand,normal,False,14,0.007516001396393024
+Z019,1,6,Petromin,Al Muruj Mall,مجمع المروج,21.32702702702703,39.2306038647343,26.3,ductile iron,35.1,1.4,sand,normal,True,19,0.009481813990477218
+Z020,1,7,Petromin,Al Bayan Petrol Station,محطة وقود البيان,21.32702702702703,39.24992753623188,49.4,ductile iron,29.0,1.1,clay,normal,True,12,0.006459244532073648
+Z021,1,8,Al Mahjar,Al Fajr Pharmacy,صيدلية الفجر,21.32702702702703,39.26925120772947,28.6,ductile iron,24.5,0.9,sand,normal,True,7,0.004344949021404344
+Z022,1,9,Al Mahjar,Al Iman School,مدرسة الإيمان,21.32702702702703,39.28857487922705,41.4,ductile iron,33.9,1.4,clay,normal,True,28,0.01267032328015146
+Z023,1,10,Al Mahjar,Al Jawhara Bakery,مخبز الجوهرة,21.32702702702703,39.30789855072464,34.4,asbestos cement,35.5,0.8,clay,normal,True,22,0.011642965233776783
+Z024,1,11,Al Mahjar,Al Waha Park,حديقة الواحة,21.32702702702703,39.32722222222222,26.1,PVC,32.2,0.7,sand,high,False,9,0.0060800164431922205
+Z025,2,0,Al Khumrah,Al Yasmin Pharmacy,صيدلية الياسمين,21.345045045045048,39.11466183574879,40.8,ductile iron,33.7,2.6,saline,low,True,15,0.007481360042063038
+Z026,2,1,Al Khumrah,Al Muruj Roundabout,دوار المروج,21.345045045045048,39.13398550724637,20.5,asbestos cement,41.1,1.2,saline,low,True,16,0.009428404152039776
+Z027,2,2,Al Khumrah,Al Basateen Park,حديقة البساتين,21.345045045045048,39.15330917874396,26.4,PVC,31.7,1.0,sand,high,False,9,0.006034087484417417
+Z028,2,3,Al Khumrah,Al Noor School,مدرسة النور,21.345045045045048,39.17263285024154,21.8,PVC,34.2,2.7,sand,normal,False,5,0.00416670925698566
+Z029,2,4,Petromin,Al Waha Pharmacy,صيدلية الواحة,21.345045045045048,39.19195652173913,37.0,ductile iron,25.2,2.5,sand,normal,False,8,0.004752243947873808
+Z030,2,5,Petromin,Al Madinah Mall,مجمع المدينة,21.345045045045048,39.21128019323671,48.6,PVC,24.4,1.5,sand,low,False,8,0.004317653513592824
+Z031,2,6,Petromin,Al Rayyan Pharmacy,صيدلية الريان,21.345045045045048,39.2306038647343,26.5,ductile iron,42.2,1.6,clay,normal,False,7,0.0057730591355131125
+Z032,2,7,Petromin,Al Amal Mosque,مسجد الأمل,21.345045045045048,39.24992753623188,23.6,PVC,23.9,2.2,clay,normal,True,24,0.010430080431363389
+Z033,2,8,Al Mahjar,Al Safwa Petrol Station,محطة وقود الصفوة,21.345045045045048,39.26925120772947,38.3,PVC,30.9,1.8,clay,normal,True,9,0.005385256018355186
+Z034,2,9,Al Mahjar,Al Sahil School,مدرسة الساحل,21.345045045045048,39.28857487922705,45.8,ductile iron,27.5,2.6,sand,low,True,17,0.007839829630213487
+Z035,2,10,Al Mahjar,Al Wafa Market,سوق الوفاء,21.345045045045048,39.30789855072464,24.5,ductile iron,26.7,1.0,clay,low,True,6,0.003778885768277903
+Z036,2,11,Al Mahjar,Al Wafa Park,حديقة الوفاء,21.345045045045048,39.32722222222222,35.2,PVC,23.7,1.8,sand,normal,False,13,0.0064008200860964145
+Z037,3,0,Al Khumrah,Al Khair Petrol Station,محطة وقود الخير,21.363063063063063,39.11466183574879,49.1,ductile iron,37.9,2.3,saline,normal,False,17,0.008998540939499623
+Z038,3,1,Al Khumrah,Al Rayyan Mall,مجمع الريان,21.363063063063063,39.13398550724637,42.6,ductile iron,45.1,1.6,saline,normal,False,23,0.011942529325750307
+Z039,3,2,Al Khumrah,Al Bahr Petrol Station,محطة وقود البحر,21.363063063063063,39.15330917874396,38.4,ductile iron,32.3,2.8,clay,normal,False,3,0.0034116802261141108
+Z040,3,3,Al Khumrah,Al Noor Mosque,مسجد النور,21.363063063063063,39.17263285024154,24.7,asbestos cement,40.3,0.8,sand,normal,False,25,0.013361292220061615
+Z041,3,4,Petromin,Al Nahda School,مدرسة النهضة,21.363063063063063,39.19195652173913,23.2,ductile iron,33.2,2.2,sand,normal,False,13,0.007134823539159058
+Z042,3,5,Petromin,Al Wurud Market,سوق الورود,21.363063063063063,39.21128019323671,36.2,ductile iron,33.2,2.1,sand,normal,True,12,0.00676952673550609
+Z043,3,6,Petromin,Al Riyadh Roundabout,دوار الرياض,21.363063063063063,39.2306038647343,39.1,ductile iron,29.8,1.6,clay,high,False,20,0.01002367566421563
+Z044,3,7,Petromin,Al Manar Petrol Station,محطة وقود المنار,21.363063063063063,39.24992753623188,22.3,PVC,31.9,1.2,sand,low,False,11,0.005807643686545531
+Z045,3,8,Al Mahjar,Al Fajr School,مدرسة الفجر,21.363063063063063,39.26925120772947,47.1,PVC,31.1,2.4,sand,high,False,44,0.018765356954908524
+Z046,3,9,Al Mahjar,Al Rayyan Petrol Station,محطة وقود الريان,21.363063063063063,39.28857487922705,33.6,ductile iron,25.7,2.9,sand,low,False,13,0.006284182840051277
+Z047,3,10,Al Mahjar,Al Salam Pharmacy,صيدلية السلام,21.363063063063063,39.30789855072464,37.4,ductile iron,30.4,2.1,sand,low,False,23,0.010196171603686133
+Z048,3,11,Al Mahjar,Al Fajr Petrol Station,محطة وقود الفجر,21.363063063063063,39.32722222222222,33.6,PVC,26.7,2.0,sand,normal,False,8,0.0047471793524164075
+Z049,4,0,Al Khumrah,Al Andalus Market,سوق الأندلس,21.38108108108108,39.11466183574879,43.4,ductile iron,48.3,1.6,saline,normal,False,21,0.011608429142483858
+Z050,4,1,Al Khumrah,Al Nahda Roundabout,دوار النهضة,21.38108108108108,39.13398550724637,29.3,asbestos cement,39.2,2.8,saline,normal,False,27,0.01394036853864987
+Z051,4,2,Al Khumrah,Al Madinah Market,سوق المدينة,21.38108108108108,39.15330917874396,46.3,ductile iron,45.8,0.7,sand,normal,False,43,0.019331638535954942
+Z052,4,3,Al Khumrah,Al Amal Pharmacy,صيدلية الأمل,21.38108108108108,39.17263285024154,29.9,ductile iron,49.4,2.1,sand,normal,False,13,0.008832363613698175
+Z053,4,4,Petromin,Al Zahra Roundabout,دوار الزهراء,21.38108108108108,39.19195652173913,42.6,ductile iron,42.0,1.6,clay,high,False,23,0.01247520608217384
+Z054,4,5,Petromin,Al Noor Park,حديقة النور,21.38108108108108,39.21128019323671,22.4,asbestos cement,41.4,1.1,sand,normal,False,21,0.012057252780029249
+Z055,4,6,Petromin,Al Furqan Park,حديقة الفرقان,21.38108108108108,39.2306038647343,42.1,PVC,23.3,1.7,sand,normal,False,12,0.006013749899047025
+Z056,4,7,Petromin,Al Qimma School,مدرسة القمة,21.38108108108108,39.24992753623188,44.6,ductile iron,38.7,0.7,sand,normal,False,31,0.014187681938039303
+Z057,4,8,Al Mahjar,Al Riyadh Pharmacy,صيدلية الرياض,21.38108108108108,39.26925120772947,20.2,PVC,33.0,0.7,sand,normal,False,12,0.006632466407707217
+Z058,4,9,Al Mahjar,Al Jawhara Park,حديقة الجوهرة,21.38108108108108,39.28857487922705,31.3,PVC,20.6,1.6,sand,low,False,4,0.0026912299542638067
+Z059,4,10,Al Mahjar,Al Wafa Roundabout,دوار الوفاء,21.38108108108108,39.30789855072464,45.9,PVC,34.3,2.7,clay,high,False,10,0.006646753312494172
+Z060,4,11,Al Mahjar,Al Qimma Pharmacy,صيدلية القمة,21.38108108108108,39.32722222222222,32.4,ductile iron,31.9,2.5,sand,normal,False,8,0.005207641393041194
+Z061,5,0,Al Balad,Al Basateen School,مدرسة البساتين,21.3990990990991,39.11466183574879,27.5,ductile iron,55.0,1.8,saline,high,True,26,0.01576712185124058
+Z062,5,1,Al Balad,Al Bahr Mall,مجمع البحر,21.3990990990991,39.13398550724637,29.7,ductile iron,39.4,2.5,saline,normal,True,4,0.004391933048300006
+Z063,5,2,Al Balad,Al Taqwa Mosque,مسجد التقوى,21.3990990990991,39.15330917874396,26.3,ductile iron,39.6,2.0,sand,normal,True,11,0.006968517804037764
+Z064,5,3,Al Balad,Al Manar Park,حديقة المنار,21.3990990990991,39.17263285024154,38.6,asbestos cement,51.1,3.0,clay,high,False,56,0.02817145068140285
+Z065,5,4,Al Sabeel,Al Sahil Park,حديقة الساحل,21.3990990990991,39.19195652173913,48.4,ductile iron,43.4,0.6,clay,normal,False,31,0.014670772639058426
+Z066,5,5,Al Sabeel,Al Rahma Park,حديقة الرحمة,21.3990990990991,39.21128019323671,42.7,ductile iron,38.6,0.9,sand,normal,False,6,0.005045779450064877
+Z067,5,6,Al Sabeel,Al Taqwa Clinic,مستوصف التقوى,21.3990990990991,39.2306038647343,33.3,ductile iron,45.5,1.5,sand,low,False,26,0.012458652463282377
+Z068,5,7,Al Sabeel,Al Taqwa Market,سوق التقوى,21.3990990990991,39.24992753623188,32.6,asbestos cement,49.9,1.0,sand,low,False,4,0.0062595666549373945
+Z069,5,8,Al Jamiah,Al Amal Roundabout,دوار الأمل,21.3990990990991,39.26925120772947,46.0,asbestos cement,49.1,1.1,sand,normal,False,21,0.013333533353708996
+Z070,5,9,Al Jamiah,Al Huda Mall,مجمع الهدى,21.3990990990991,39.28857487922705,31.7,ductile iron,31.1,2.3,sand,low,False,7,0.00439357293953484
+Z071,5,10,Al Jamiah,Al Rayyan Clinic,مستوصف الريان,21.3990990990991,39.30789855072464,43.9,PVC,30.0,1.7,sand,normal,True,2,0.002766484869752977
+Z072,5,11,Al Jamiah,Al Noor Bakery,مخبز النور,21.3990990990991,39.32722222222222,23.6,asbestos cement,36.3,2.2,sand,normal,True,11,0.007721681467081185
+Z073,6,0,Al Balad,Al Yasmin School,مدرسة الياسمين,21.41711711711712,39.11466183574879,41.9,asbestos cement,37.4,1.0,saline,low,True,16,0.00901450532289098
+Z074,6,1,Al Balad,Al Andalus Mall,مجمع الأندلس,21.41711711711712,39.13398550724637,46.0,ductile iron,53.7,2.6,saline,low,False,18,0.01046180082171222
+Z075,6,2,Al Balad,Al Safwa Market,سوق الصفوة,21.41711711711712,39.15330917874396,37.2,ductile iron,48.0,2.6,sand,low,True,20,0.010522874105892636
+Z076,6,3,Al Balad,Al Huda Mosque,مسجد الهدى,21.41711711711712,39.17263285024154,38.6,asbestos cement,49.4,3.0,sand,high,False,19,0.01423247708242126
+Z077,6,4,Al Sabeel,Al Salam Park,حديقة السلام,21.41711711711712,39.19195652173913,27.7,asbestos cement,55.0,2.3,sand,high,False,17,0.01499031370373612
+Z078,6,5,Al Sabeel,Al Huda Park,حديقة الهدى,21.41711711711712,39.21128019323671,41.5,asbestos cement,41.7,2.3,sand,normal,False,34,0.016849974229665166
+Z079,6,6,Al Sabeel,Al Madinah Bakery,مخبز المدينة,21.41711711711712,39.2306038647343,39.3,ductile iron,49.7,1.6,clay,normal,False,7,0.006681420453218845
+Z080,6,7,Al Sabeel,Al Basateen Market,سوق البساتين,21.41711711711712,39.24992753623188,27.6,ductile iron,38.4,1.0,sand,normal,True,19,0.009775767202932448
+Z081,6,8,Al Jamiah,Al Sahil Roundabout,دوار الساحل,21.41711711711712,39.26925120772947,29.3,ductile iron,26.4,0.6,sand,high,True,14,0.007542046093563528
+Z082,6,9,Al Jamiah,Al Huda Petrol Station,محطة وقود الهدى,21.41711711711712,39.28857487922705,25.7,ductile iron,26.8,2.8,sand,normal,True,11,0.005947872059772129
+Z083,6,10,Al Jamiah,Al Safwa Mosque,مسجد الصفوة,21.41711711711712,39.30789855072464,22.4,PVC,27.7,1.5,sand,normal,False,3,0.002982238946662943
+Z084,6,11,Al Jamiah,Al Qimma Market,سوق القمة,21.41711711711712,39.32722222222222,27.6,ductile iron,36.3,2.9,sand,normal,True,17,0.008854408960087054
+Z085,7,0,Al Balad,Al Nakheel Pharmacy,صيدلية النخيل,21.435135135135138,39.11466183574879,47.4,PVC,31.5,1.6,saline,low,False,5,0.0035922782784286495
+Z086,7,1,Al Balad,Al Iman Mosque,مسجد الإيمان,21.435135135135138,39.13398550724637,25.9,ductile iron,42.1,2.0,saline,low,False,11,0.0066634146458088815
+Z087,7,2,Al Balad,Al Riyadh Market,سوق الرياض,21.435135135135138,39.15330917874396,46.0,ductile iron,44.6,1.1,sand,normal,False,21,0.01115369764879203
+Z088,7,3,Al Balad,Al Qimma Clinic,مستوصف القمة,21.435135135135138,39.17263285024154,22.1,ductile iron,39.1,2.1,sand,normal,False,20,0.010207662785127424
+Z089,7,4,Al Sabeel,Al Jawhara Petrol Station,محطة وقود الجوهرة,21.435135135135138,39.19195652173913,40.5,ductile iron,36.9,1.2,sand,high,False,29,0.014033040337252306
+Z090,7,5,Al Sabeel,Al Khair Bakery,مخبز الخير,21.435135135135138,39.21128019323671,36.6,asbestos cement,42.7,1.9,sand,normal,False,10,0.00823225375954424
+Z091,7,6,Al Sabeel,Al Bayan Bakery,مخبز البيان,21.435135135135138,39.2306038647343,27.6,ductile iron,48.0,1.3,sand,high,True,41,0.019947529066270654
+Z092,7,7,Al Sabeel,Al Riyadh Park,حديقة الرياض,21.435135135135138,39.24992753623188,29.2,ductile iron,36.3,1.8,sand,high,False,33,0.01542645286634825
+Z093,7,8,Al Jamiah,Al Iman Clinic,مستوصف الإيمان,21.435135135135138,39.26925120772947,47.3,ductile iron,44.6,0.6,clay,normal,False,14,0.008596620023221254
+Z094,7,9,Al Jamiah,Al Nahda Bakery,مخبز النهضة,21.435135135135138,39.28857487922705,46.1,PVC,23.9,1.5,sand,normal,True,8,0.0045853315729159
+Z095,7,10,Al Jamiah,Al Riyadh School,مدرسة الرياض,21.435135135135138,39.30789855072464,37.1,PVC,34.4,1.6,sand,normal,True,17,0.008565847508600441
+Z096,7,11,Al Jamiah,Al Manar Clinic,مستوصف المنار,21.435135135135138,39.32722222222222,20.1,ductile iron,34.1,0.7,sand,normal,False,26,0.011955983781468572
+Z097,8,0,Al Balad,Al Furqan Petrol Station,محطة وقود الفرقان,21.453153153153153,39.11466183574879,33.7,ductile iron,50.7,3.0,saline,low,False,22,0.011554867466772579
+Z098,8,1,Al Balad,Al Manar Mall,مجمع المنار,21.453153153153153,39.13398550724637,21.1,ductile iron,32.3,1.8,saline,normal,True,40,0.01692766196127393
+Z099,8,2,Al Balad,Al Taqwa Mall,مجمع التقوى,21.453153153153153,39.15330917874396,49.1,ductile iron,32.4,1.1,sand,normal,False,3,0.0034193744265840357
+Z100,8,3,Al Balad,Al Taqwa School,مدرسة التقوى,21.453153153153153,39.17263285024154,33.9,ductile iron,47.4,2.2,sand,normal,False,28,0.014049707154049405
+Z101,8,4,Al Sabeel,Al Bahr Roundabout,دوار البحر,21.453153153153153,39.19195652173913,29.3,PVC,32.7,2.6,sand,low,False,22,0.009874026919203303
+Z102,8,5,Al Sabeel,Al Salam Petrol Station,محطة وقود السلام,21.453153153153153,39.21128019323671,38.8,ductile iron,36.6,1.2,sand,normal,False,21,0.01034204149769671
+Z103,8,6,Al Sabeel,Al Fajr Mosque,مسجد الفجر,21.453153153153153,39.2306038647343,27.0,PVC,34.7,2.1,sand,normal,False,8,0.005301735799786438
+Z104,8,7,Al Sabeel,Al Nahda Petrol Station,محطة وقود النهضة,21.453153153153153,39.24992753623188,43.6,asbestos cement,42.1,0.8,sand,low,False,17,0.009914563788733169
+Z105,8,8,Al Jamiah,Al Fajr Bakery,مخبز الفجر,21.453153153153153,39.26925120772947,25.0,ductile iron,29.3,2.8,sand,high,False,14,0.007787193009164246
+Z106,8,9,Al Jamiah,Al Bayan Roundabout,دوار البيان,21.453153153153153,39.28857487922705,50.0,asbestos cement,44.5,1.1,sand,low,True,34,0.016431573925592
+Z107,8,10,Al Jamiah,Al Noor Roundabout,دوار النور,21.453153153153153,39.30789855072464,47.4,ductile iron,24.5,2.8,sand,normal,True,3,0.002883761806792472
+Z108,8,11,Al Jamiah,Al Bahr Market,سوق البحر,21.453153153153153,39.32722222222222,34.1,ductile iron,30.7,1.4,clay,high,False,24,0.011567218421656892
+Z109,9,0,Al Balad,Al Muruj Petrol Station,محطة وقود المروج,21.47117117117117,39.11466183574879,25.7,asbestos cement,43.2,2.0,saline,low,False,14,0.008956335799755225
+Z110,9,1,Al Balad,Al Qimma Roundabout,دوار القمة,21.47117117117117,39.13398550724637,49.5,ductile iron,37.2,1.4,saline,normal,False,13,0.007473353769732573
+Z111,9,2,Al Balad,Al Sahil Petrol Station,محطة وقود الساحل,21.47117117117117,39.15330917874396,29.7,ductile iron,50.6,1.3,sand,high,False,27,0.015281052906877672
+Z112,9,3,Al Balad,Al Wafa Bakery,مخبز الوفاء,21.47117117117117,39.17263285024154,26.4,asbestos cement,35.9,0.7,sand,normal,False,45,0.02009296057421264
+Z113,9,4,Al Sabeel,Al Wurud Mosque,مسجد الورود,21.47117117117117,39.19195652173913,46.7,asbestos cement,38.4,1.2,sand,normal,True,18,0.010545923942360388
+Z114,9,5,Al Sabeel,Al Rayyan Market,سوق الريان,21.47117117117117,39.21128019323671,32.1,PVC,27.6,2.8,sand,high,False,18,0.0089725400398695
+Z115,9,6,Al Sabeel,Al Taqwa Bakery,مخبز التقوى,21.47117117117117,39.2306038647343,40.7,ductile iron,25.4,1.2,sand,high,True,9,0.005636350216833642
+Z116,9,7,Al Sabeel,Al Rahma Roundabout,دوار الرحمة,21.47117117117117,39.24992753623188,23.5,PVC,31.1,1.4,sand,normal,False,18,0.008686888837042673
+Z117,9,8,Al Jamiah,Al Yasmin Market,سوق الياسمين,21.47117117117117,39.26925120772947,48.5,asbestos cement,41.1,0.6,sand,normal,True,26,0.013840308110777286
+Z118,9,9,Al Jamiah,Al Jawhara Pharmacy,صيدلية الجوهرة,21.47117117117117,39.28857487922705,29.8,ductile iron,29.9,3.0,sand,normal,False,14,0.007252737466290369
+Z119,9,10,Al Jamiah,Al Rayyan Park,حديقة الريان,21.47117117117117,39.30789855072464,36.6,PVC,24.3,2.3,sand,normal,True,5,0.0035116522184688304
+Z120,9,11,Al Jamiah,Al Nahda Park,حديقة النهضة,21.47117117117117,39.32722222222222,28.3,PVC,32.8,2.5,sand,high,True,22,0.010885004634288062
+Z121,10,0,Al Hamra,Al Basateen Petrol Station,محطة وقود البساتين,21.48918918918919,39.11466183574879,29.3,asbestos cement,45.9,1.0,saline,normal,False,42,0.0204345470306363
+Z122,10,1,Al Hamra,Al Khair Clinic,مستوصف الخير,21.48918918918919,39.13398550724637,43.7,PVC,34.1,2.5,saline,normal,False,12,0.006716037243647622
+Z123,10,2,Al Hamra,Al Riyadh Mosque,مسجد الرياض,21.48918918918919,39.15330917874396,40.1,asbestos cement,35.4,2.0,clay,normal,False,21,0.011265725744939323
+Z124,10,3,Al Hamra,Al Fajr Market,سوق الفجر,21.48918918918919,39.17263285024154,28.6,ductile iron,33.6,2.8,sand,normal,False,8,0.005340207332814311
+Z125,10,4,Al Aziziyah,Al Basateen Mall,مجمع البساتين,21.48918918918919,39.19195652173913,20.3,ductile iron,32.0,1.4,sand,normal,False,4,0.0037540469668731757
+Z126,10,5,Al Aziziyah,Al Furqan Pharmacy,صيدلية الفرقان,21.48918918918919,39.21128019323671,46.3,ductile iron,21.1,2.7,clay,high,False,9,0.005324150682352155
+Z127,10,6,Al Aziziyah,Al Noor Clinic,مستوصف النور,21.48918918918919,39.2306038647343,33.7,asbestos cement,38.5,1.5,sand,normal,False,8,0.0069061481435991135
+Z128,10,7,Al Aziziyah,Al Waha Roundabout,دوار الواحة,21.48918918918919,39.24992753623188,30.2,PVC,31.6,1.5,sand,high,False,6,0.004929102335956079
+Z129,10,8,Al Faisaliyah,Al Bayan Pharmacy,صيدلية البيان,21.48918918918919,39.26925120772947,43.0,ductile iron,34.7,1.9,sand,normal,True,7,0.005064758850069973
+Z130,10,9,Al Faisaliyah,Al Waha Mosque,مسجد الواحة,21.48918918918919,39.28857487922705,30.7,ductile iron,27.4,1.5,sand,low,True,12,0.00600794859415597
+Z131,10,10,Al Faisaliyah,Al Qimma Mall,مجمع القمة,21.48918918918919,39.30789855072464,20.2,ductile iron,32.4,1.7,sand,normal,False,1,0.0026887808192780998
+Z132,10,11,Al Faisaliyah,Al Manar Bakery,مخبز المنار,21.48918918918919,39.32722222222222,26.4,ductile iron,25.4,1.0,sand,normal,False,1,0.0022073459874512647
+Z133,11,0,Al Hamra,Al Wurud Mall,مجمع الورود,21.50720720720721,39.11466183574879,27.1,PVC,28.7,2.9,saline,normal,False,8,0.004872342205465371
+Z134,11,1,Al Hamra,Al Yasmin Bakery,مخبز الياسمين,21.50720720720721,39.13398550724637,41.1,PVC,33.7,2.2,saline,normal,False,11,0.006319997664671913
+Z135,11,2,Al Hamra,Al Safwa Clinic,مستوصف الصفوة,21.50720720720721,39.15330917874396,47.9,asbestos cement,36.5,0.9,sand,high,False,51,0.023383556130006256
+Z136,11,3,Al Hamra,Al Bayan School,مدرسة البيان,21.50720720720721,39.17263285024154,39.7,PVC,29.4,1.3,sand,high,False,10,0.006197651227664671
+Z137,11,4,Al Aziziyah,Al Noor Mall,مجمع النور,21.50720720720721,39.19195652173913,25.4,ductile iron,26.8,0.7,clay,normal,False,7,0.004486684845160256
+Z138,11,5,Al Aziziyah,Al Rahma Pharmacy,صيدلية الرحمة,21.50720720720721,39.21128019323671,20.6,PVC,26.7,2.0,sand,high,False,17,0.008536737593358384
+Z139,11,6,Al Aziziyah,Al Andalus Clinic,مستوصف الأندلس,21.50720720720721,39.2306038647343,41.7,ductile iron,19.3,2.4,sand,high,False,11,0.0059367133185735275
+Z140,11,7,Al Aziziyah,Al Iman Roundabout,دوار الإيمان,21.50720720720721,39.24992753623188,35.5,PVC,20.8,1.1,clay,normal,False,3,0.002596349026768066
+Z141,11,8,Al Faisaliyah,Al Sahil Pharmacy,صيدلية الساحل,21.50720720720721,39.26925120772947,43.5,PVC,25.7,2.3,sand,normal,True,5,0.003591753237966788
+Z142,11,9,Al Faisaliyah,Al Iman Park,حديقة الإيمان,21.50720720720721,39.28857487922705,27.7,ductile iron,27.1,2.5,clay,normal,False,2,0.0026794981323071745
+Z143,11,10,Al Faisaliyah,Al Amal Bakery,مخبز الأمل,21.50720720720721,39.30789855072464,38.5,ductile iron,28.7,0.6,sand,normal,False,13,0.006803988719567924
+Z144,11,11,Al Faisaliyah,Al Riyadh Clinic,مستوصف الرياض,21.50720720720721,39.32722222222222,38.2,ductile iron,26.3,2.3,sand,normal,True,8,0.004820243148103252
+Z145,12,0,Al Hamra,Al Huda Roundabout,دوار الهدى,21.525225225225228,39.11466183574879,38.0,ductile iron,36.1,2.2,saline,normal,False,10,0.006279846752789022
+Z146,12,1,Al Hamra,Al Nahda Clinic,مستوصف النهضة,21.525225225225228,39.13398550724637,40.0,ductile iron,41.4,2.2,saline,normal,False,17,0.009341810522778054
+Z147,12,2,Al Hamra,Al Rayyan Roundabout,دوار الريان,21.525225225225228,39.15330917874396,47.5,PVC,30.1,2.3,sand,high,False,15,0.008083911311165195
+Z148,12,3,Al Hamra,Al Amal Park,حديقة الأمل,21.525225225225228,39.17263285024154,43.2,ductile iron,41.9,0.7,sand,normal,True,15,0.00866359014880765
+Z149,12,4,Al Aziziyah,Al Noor Market,سوق النور,21.525225225225228,39.19195652173913,25.6,PVC,29.0,1.5,sand,high,False,12,0.006894705095640034
+Z150,12,5,Al Aziziyah,Al Furqan Mosque,مسجد الفرقان,21.525225225225228,39.21128019323671,46.5,ductile iron,31.6,0.9,sand,normal,False,25,0.01139505921781947
+Z151,12,6,Al Aziziyah,Al Madinah School,مدرسة المدينة,21.525225225225228,39.2306038647343,37.0,PVC,34.6,2.0,sand,normal,False,16,0.008216230991084554
+Z152,12,7,Al Aziziyah,Al Muruj Mosque,مسجد المروج,21.525225225225228,39.24992753623188,32.2,PVC,21.7,1.2,clay,low,False,20,0.008581688040441406
+Z153,12,8,Al Faisaliyah,Al Nahda Mosque,مسجد النهضة,21.525225225225228,39.26925120772947,32.6,PVC,28.3,1.9,sand,normal,False,4,0.003385453791134019
+Z154,12,9,Al Faisaliyah,Al Khair Mosque,مسجد الخير,21.525225225225228,39.28857487922705,27.9,PVC,32.7,1.6,sand,normal,True,17,0.008436682633212757
+Z155,12,10,Al Faisaliyah,Al Huda Market,سوق الهدى,21.525225225225228,39.30789855072464,23.2,PVC,22.1,0.7,sand,normal,False,10,0.005219542942437626
+Z156,12,11,Al Faisaliyah,Al Qimma Bakery,مخبز القمة,21.525225225225228,39.32722222222222,39.4,ductile iron,28.8,2.0,sand,low,False,14,0.006815754108714896
+Z157,13,0,Al Hamra,Al Iman Pharmacy,صيدلية الإيمان,21.543243243243243,39.11466183574879,26.1,ductile iron,34.0,2.6,saline,low,False,12,0.006405489990400249
+Z158,13,1,Al Hamra,Al Riyadh Petrol Station,محطة وقود الرياض,21.543243243243243,39.13398550724637,28.4,ductile iron,31.0,2.7,saline,normal,True,16,0.008062802248329197
+Z159,13,2,Al Hamra,Al Basateen Bakery,مخبز البساتين,21.543243243243243,39.15330917874396,20.3,ductile iron,33.5,0.6,sand,normal,False,13,0.0071586847149508635
+Z160,13,3,Al Hamra,Al Nakheel Roundabout,دوار النخيل,21.543243243243243,39.17263285024154,22.3,PVC,32.5,2.2,clay,normal,False,13,0.006960772851498252
+Z161,13,4,Al Aziziyah,Al Zahra Pharmacy,صيدلية الزهراء,21.543243243243243,39.19195652173913,21.8,asbestos cement,35.5,2.8,clay,high,False,19,0.011538974355023813
+Z162,13,5,Al Aziziyah,Al Muruj Bakery,مخبز المروج,21.543243243243243,39.21128019323671,35.5,ductile iron,34.4,0.8,sand,normal,False,8,0.005405225555663383
+Z163,13,6,Al Aziziyah,Al Taqwa Park,حديقة التقوى,21.543243243243243,39.2306038647343,24.5,ductile iron,26.3,2.7,sand,normal,False,9,0.005185539951756219
+Z164,13,7,Al Aziziyah,Al Zahra Park,حديقة الزهراء,21.543243243243243,39.24992753623188,29.4,PVC,20.7,2.2,sand,high,False,15,0.007386255429567899
+Z165,13,8,Al Faisaliyah,Al Nahda Mall,مجمع النهضة,21.543243243243243,39.26925120772947,36.4,ductile iron,28.9,0.7,sand,normal,False,6,0.004260590101322428
+Z166,13,9,Al Faisaliyah,Al Waha Petrol Station,محطة وقود الواحة,21.543243243243243,39.28857487922705,20.6,PVC,21.4,2.3,sand,normal,True,9,0.0048182910039354255
+Z167,13,10,Al Faisaliyah,Al Andalus Mosque,مسجد الأندلس,21.543243243243243,39.30789855072464,45.5,ductile iron,28.3,3.0,sand,normal,False,5,0.003854527015253888
+Z168,13,11,Al Faisaliyah,Al Yasmin Petrol Station,محطة وقود الياسمين,21.543243243243243,39.32722222222222,45.0,ductile iron,23.3,1.2,sand,high,False,7,0.004747723215310998
+Z169,14,0,Al Hamra,Al Muruj Clinic,مستوصف المروج,21.56126126126126,39.11466183574879,39.6,ductile iron,24.9,1.1,saline,normal,True,6,0.00400353167415191
+Z170,14,1,Al Hamra,Al Muruj Market,سوق المروج,21.56126126126126,39.13398550724637,22.0,ductile iron,24.0,1.2,saline,normal,False,16,0.007603213047990611
+Z171,14,2,Al Hamra,Al Madinah Clinic,مستوصف المدينة,21.56126126126126,39.15330917874396,42.6,ductile iron,24.7,1.9,sand,low,False,11,0.005503498060458415
+Z172,14,3,Al Hamra,Al Bayan Clinic,مستوصف البيان,21.56126126126126,39.17263285024154,20.2,PVC,21.6,2.0,sand,normal,False,2,0.002271401228422129
+Z173,14,4,Al Aziziyah,Al Huda School,مدرسة الهدى,21.56126126126126,39.19195652173913,50.0,asbestos cement,44.9,2.6,sand,normal,False,38,0.018807226638051473
+Z174,14,5,Al Aziziyah,Al Andalus Petrol Station,محطة وقود الأندلس,21.56126126126126,39.21128019323671,49.8,ductile iron,32.2,2.6,sand,high,False,11,0.0069612022782955
+Z175,14,6,Al Aziziyah,Al Rahma Mosque,مسجد الرحمة,21.56126126126126,39.2306038647343,30.3,ductile iron,23.7,1.1,sand,normal,False,5,0.003567536569584569
+Z176,14,7,Al Aziziyah,Al Muruj School,مدرسة المروج,21.56126126126126,39.24992753623188,32.8,ductile iron,22.7,1.2,sand,normal,False,8,0.004606623764408035
+Z177,14,8,Al Faisaliyah,Al Waha Bakery,مخبز الواحة,21.56126126126126,39.26925120772947,47.3,ductile iron,18.1,2.8,sand,normal,True,8,0.004368283912619672
+Z178,14,9,Al Faisaliyah,Al Safwa School,مدرسة الصفوة,21.56126126126126,39.28857487922705,43.7,PVC,15.6,2.9,sand,normal,True,3,0.0023586347959589664
+Z179,14,10,Al Faisaliyah,Al Huda Bakery,مخبز الهدى,21.56126126126126,39.30789855072464,35.9,PVC,26.9,1.9,sand,normal,True,8,0.004759325307468835
+Z180,14,11,Al Faisaliyah,Al Jawhara Market,سوق الجوهرة,21.56126126126126,39.32722222222222,22.1,PVC,20.2,2.5,sand,low,False,3,0.0023097207934116735
+Z181,15,0,Al Shati,Al Furqan Clinic,مستوصف الفرقان,21.57927927927928,39.11466183574879,22.5,ductile iron,30.8,2.2,saline,high,False,13,0.007558256884025603
+Z182,15,1,Al Shati,Al Fajr Roundabout,دوار الفجر,21.57927927927928,39.13398550724637,33.2,ductile iron,17.5,0.6,saline,high,True,3,0.0029031487975771865
+Z183,15,2,Al Shati,Al Wurud Pharmacy,صيدلية الورود,21.57927927927928,39.15330917874396,37.2,ductile iron,28.1,2.5,sand,normal,False,16,0.007859382395566085
+Z184,15,3,Al Shati,Al Khair Mall,مجمع الخير,21.57927927927928,39.17263285024154,34.0,PVC,21.2,1.6,sand,high,False,14,0.007052846542956819
+Z185,15,4,Al Rawdah,Al Manar Roundabout,دوار المنار,21.57927927927928,39.19195652173913,32.7,ductile iron,34.5,0.7,clay,low,False,8,0.00497811595455284
+Z186,15,5,Al Rawdah,Al Wafa School,مدرسة الوفاء,21.57927927927928,39.21128019323671,43.4,ductile iron,28.6,1.6,sand,normal,False,3,0.003144215134044211
+Z187,15,6,Al Rawdah,Al Furqan School,مدرسة الفرقان,21.57927927927928,39.2306038647343,20.6,ductile iron,30.8,2.9,sand,high,False,36,0.01596008336804387
+Z188,15,7,Al Rawdah,Al Madinah Park,حديقة المدينة,21.57927927927928,39.24992753623188,31.8,ductile iron,27.7,1.0,sand,normal,False,17,0.008198125684063614
+Z189,15,8,Al Safa,Al Wurud Bakery,مخبز الورود,21.57927927927928,39.26925120772947,27.5,ductile iron,26.0,2.0,clay,high,False,17,0.008605936125747737
+Z190,15,9,Al Safa,Al Qimma Park,حديقة القمة,21.57927927927928,39.28857487922705,42.7,HDPE,14.6,1.3,sand,normal,False,1,0.0012457400397090821
+Z191,15,10,Al Safa,Al Taqwa Petrol Station,محطة وقود التقوى,21.57927927927928,39.30789855072464,37.4,ductile iron,16.1,2.8,sand,normal,False,2,0.0020836942974503175
+Z192,15,11,Al Safa,Al Jawhara Clinic,مستوصف الجوهرة,21.57927927927928,39.32722222222222,33.4,PVC,4.8,1.5,clay,normal,False,6,0.0030743242731449795
+Z193,16,0,Al Shati,Al Sahil Clinic,مستوصف الساحل,21.5972972972973,39.11466183574879,28.9,ductile iron,33.4,0.7,saline,low,True,4,0.0034432730765063735
+Z194,16,1,Al Shati,Al Yasmin Clinic,مستوصف الياسمين,21.5972972972973,39.13398550724637,22.6,asbestos cement,40.5,2.6,saline,normal,False,31,0.015581220538813358
+Z195,16,2,Al Shati,Al Amal Mall,مجمع الأمل,21.5972972972973,39.15330917874396,37.4,PVC,22.4,2.4,sand,low,False,3,0.002401610522545481
+Z196,16,3,Al Shati,Al Andalus School,مدرسة الأندلس,21.5972972972973,39.17263285024154,46.4,asbestos cement,40.0,2.8,sand,normal,False,43,0.019894762015312893
+Z197,16,4,Al Rawdah,Al Basateen Clinic,مستوصف البساتين,21.5972972972973,39.19195652173913,24.9,ductile iron,18.0,0.9,sand,high,False,8,0.004759856018857173
+Z198,16,5,Al Rawdah,Al Basateen Mosque,مسجد البساتين,21.5972972972973,39.21128019323671,35.3,PVC,21.7,1.8,sand,high,True,8,0.004893486907146143
+Z199,16,6,Al Rawdah,Al Rahma Bakery,مخبز الرحمة,21.5972972972973,39.2306038647343,24.5,ductile iron,20.2,0.9,sand,normal,False,10,0.005203185576172298
+Z200,16,7,Al Rawdah,Al Nakheel Mall,مجمع النخيل,21.5972972972973,39.24992753623188,20.8,PVC,21.3,1.8,clay,normal,False,6,0.0037173319567033406
+Z201,16,8,Al Safa,Al Bayan Mall,مجمع البيان,21.5972972972973,39.26925120772947,45.0,ductile iron,30.2,1.4,clay,normal,True,12,0.006543531047908126
+Z202,16,9,Al Safa,Al Amal Petrol Station,محطة وقود الأمل,21.5972972972973,39.28857487922705,37.0,PVC,12.4,0.9,sand,normal,False,7,0.003692657954958996
+Z203,16,10,Al Safa,Al Khair Roundabout,دوار الخير,21.5972972972973,39.30789855072464,26.4,ductile iron,23.8,1.0,sand,normal,False,8,0.004669211619231691
+Z204,16,11,Al Safa,Al Salam School,مدرسة السلام,21.5972972972973,39.32722222222222,25.7,PVC,14.9,1.2,clay,normal,True,2,0.0019643562024971835
+Z205,17,0,Al Shati,Al Zahra Market,سوق الزهراء,21.615315315315318,39.11466183574879,40.2,ductile iron,44.7,1.5,saline,low,False,12,0.007266959430446328
+Z206,17,1,Al Shati,Al Salam Roundabout,دوار السلام,21.615315315315318,39.13398550724637,41.6,PVC,28.3,1.0,saline,normal,False,14,0.007038421827663699
+Z207,17,2,Al Shati,Al Zahra Mosque,مسجد الزهراء,21.615315315315318,39.15330917874396,48.4,ductile iron,20.3,2.0,sand,normal,False,11,0.005573632970109386
+Z208,17,3,Al Shati,Al Bayan Park,حديقة البيان,21.615315315315318,39.17263285024154,48.3,PVC,34.4,0.9,sand,high,False,25,0.012136152204400778
+Z209,17,4,Al Rawdah,Al Yasmin Mosque,مسجد الياسمين,21.615315315315318,39.19195652173913,49.5,ductile iron,23.6,2.2,clay,normal,False,5,0.0035617710866854223
+Z210,17,5,Al Rawdah,Al Sahil Bakery,مخبز الساحل,21.615315315315318,39.21128019323671,35.2,ductile iron,18.4,2.0,sand,normal,False,5,0.0032868535205783935
+Z211,17,6,Al Rawdah,Al Manar School,مدرسة المنار,21.615315315315318,39.2306038647343,24.0,HDPE,14.5,1.8,sand,high,True,3,0.002214769742997555
+Z212,17,7,Al Rawdah,Al Nakheel Park,حديقة النخيل,21.615315315315318,39.24992753623188,38.5,ductile iron,20.8,2.6,sand,low,False,5,0.003131492164994788
+Z213,17,8,Al Safa,Al Nakheel School,مدرسة النخيل,21.615315315315318,39.26925120772947,40.2,PVC,10.5,2.9,sand,normal,False,8,0.003988595890598196
+Z214,17,9,Al Safa,Al Furqan Bakery,مخبز الفرقان,21.615315315315318,39.28857487922705,43.1,PVC,21.0,1.7,sand,high,True,2,0.0026564662344689296
+Z215,17,10,Al Safa,Al Nakheel Petrol Station,محطة وقود النخيل,21.615315315315318,39.30789855072464,39.9,PVC,10.0,2.0,sand,normal,False,2,0.0017792776806227187
+Z216,17,11,Al Safa,Al Waha Mall,مجمع الواحة,21.615315315315318,39.32722222222222,24.6,PVC,29.6,2.1,sand,normal,False,17,0.008219103225764975
+Z217,18,0,Al Shati,Al Muruj Pharmacy,صيدلية المروج,21.633333333333333,39.11466183574879,24.4,ductile iron,29.7,1.9,saline,high,False,16,0.008553488674654249
+Z218,18,1,Al Shati,Al Wurud School,مدرسة الورود,21.633333333333333,39.13398550724637,37.0,ductile iron,30.7,2.4,saline,high,False,23,0.011201921618003924
+Z219,18,2,Al Shati,Al Yasmin Mall,مجمع الياسمين,21.633333333333333,39.15330917874396,38.1,ductile iron,24.2,2.3,sand,high,False,6,0.0044488094482362725
+Z220,18,3,Al Shati,Al Wafa Petrol Station,محطة وقود الوفاء,21.633333333333333,39.17263285024154,35.7,ductile iron,27.2,1.4,sand,low,False,6,0.003805427294025053
+Z221,18,4,Al Rawdah,Al Jawhara Mall,مجمع الجوهرة,21.633333333333333,39.19195652173913,24.1,PVC,25.5,0.9,sand,normal,False,5,0.0035800812434394124
+Z222,18,5,Al Rawdah,Al Khair Market,سوق الخير,21.633333333333333,39.21128019323671,26.3,ductile iron,37.1,2.1,sand,normal,False,7,0.005272550801310746
+Z223,18,6,Al Rawdah,Al Safwa Bakery,مخبز الصفوة,21.633333333333333,39.2306038647343,23.1,PVC,20.1,1.9,clay,high,False,11,0.005887494289867415
+Z224,18,7,Al Rawdah,Al Salam Market,سوق السلام,21.633333333333333,39.24992753623188,49.8,PVC,20.7,1.3,sand,high,False,4,0.0033679905893852515
+Z225,18,8,Al Safa,Al Furqan Roundabout,دوار الفرقان,21.633333333333333,39.26925120772947,20.5,ductile iron,26.2,1.0,sand,high,False,7,0.0049689152063658384
+Z226,18,9,Al Safa,Al Zahra Petrol Station,محطة وقود الزهراء,21.633333333333333,39.28857487922705,43.9,ductile iron,17.8,2.5,sand,normal,True,12,0.005815154285877384
+Z227,18,10,Al Safa,Al Sahil Market,سوق الساحل,21.633333333333333,39.30789855072464,37.7,HDPE,12.4,2.2,sand,low,True,5,0.00250192366794395
+Z228,18,11,Al Safa,Al Wafa Clinic,مستوصف الوفاء,21.633333333333333,39.32722222222222,29.0,ductile iron,20.8,0.9,sand,normal,True,5,0.0034078629317641613
+Z229,19,0,Al Shati,Al Bahr School,مدرسة البحر,21.65135135135135,39.11466183574879,45.0,ductile iron,29.3,2.4,saline,normal,True,12,0.006480002687529148
+Z230,19,1,Al Shati,Al Rayyan School,مدرسة الريان,21.65135135135135,39.13398550724637,45.7,PVC,30.4,2.8,saline,high,True,15,0.008109957568244064
+Z231,19,2,Al Shati,Al Taqwa Roundabout,دوار التقوى,21.65135135135135,39.15330917874396,42.0,ductile iron,18.9,2.0,sand,normal,False,9,0.004772462834582559
+Z232,19,3,Al Shati,Al Waha Market,سوق الواحة,21.65135135135135,39.17263285024154,31.7,ductile iron,31.9,1.0,sand,high,True,10,0.006566765636429613
+Z233,19,4,Al Rawdah,Al Bahr Park,حديقة البحر,21.65135135135135,39.19195652173913,37.9,ductile iron,20.0,2.0,clay,normal,False,8,0.004462341900243965
+Z234,19,5,Al Rawdah,Al Madinah Mosque,مسجد المدينة,21.65135135135135,39.21128019323671,35.6,ductile iron,23.6,0.6,sand,low,False,9,0.004719689670629177
+Z235,19,6,Al Rawdah,Al Huda Pharmacy,صيدلية الهدى,21.65135135135135,39.2306038647343,31.3,ductile iron,24.1,1.9,sand,normal,False,7,0.004321384303885971
+Z236,19,7,Al Rawdah,Al Sahil Mosque,مسجد الساحل,21.65135135135135,39.24992753623188,29.2,HDPE,9.0,1.6,sand,normal,False,4,0.0021923777944943476
+Z237,19,8,Al Safa,Al Rahma Mall,مجمع الرحمة,21.65135135135135,39.26925120772947,40.2,PVC,20.1,2.7,clay,normal,False,5,0.0032925049626523193
+Z238,19,9,Al Safa,Al Wafa Mosque,مسجد الوفاء,21.65135135135135,39.28857487922705,42.9,ductile iron,22.3,2.7,sand,normal,False,8,0.004584424818831404
+Z239,19,10,Al Safa,Al Andalus Pharmacy,صيدلية الأندلس,21.65135135135135,39.30789855072464,25.0,HDPE,13.0,1.6,sand,normal,True,7,0.0033920124372800024
+Z240,19,11,Al Safa,Al Bahr Bakery,مخبز البحر,21.65135135135135,39.32722222222222,48.2,HDPE,7.0,1.1,sand,normal,False,4,0.002145444762976766
+Z241,20,0,Obhur,Al Yasmin Park,حديقة الياسمين,21.66936936936937,39.11466183574879,45.6,ductile iron,19.3,2.0,saline,normal,False,7,0.0040617006404305225
+Z242,20,1,Obhur,Al Rayyan Mosque,مسجد الريان,21.66936936936937,39.13398550724637,25.7,PVC,21.4,2.0,saline,normal,False,6,0.003722400592976522
+Z243,20,2,Obhur,Al Manar Pharmacy,صيدلية المنار,21.66936936936937,39.15330917874396,46.0,ductile iron,27.2,2.9,sand,low,True,13,0.00636250491959583
+Z244,20,3,Obhur,Al Manar Market,سوق المنار,21.66936936936937,39.17263285024154,29.4,ductile iron,15.7,1.7,clay,high,False,17,0.007912558350239815
+Z245,20,4,Al Naeem,Al Rayyan Bakery,مخبز الريان,21.66936936936937,39.19195652173913,39.1,PVC,18.8,1.8,clay,normal,False,7,0.003961226095374067
+Z246,20,5,Al Naeem,Al Iman Bakery,مخبز الإيمان,21.66936936936937,39.21128019323671,34.9,ductile iron,15.0,1.2,clay,normal,True,7,0.003861697741772168
+Z247,20,6,Al Naeem,Al Rahma Clinic,مستوصف الرحمة,21.66936936936937,39.2306038647343,47.3,ductile iron,17.6,1.3,sand,low,False,2,0.0019041815469726254
+Z248,20,7,Al Naeem,Al Amal School,مدرسة الأمل,21.66936936936937,39.24992753623188,40.1,ductile iron,26.5,2.7,clay,normal,False,27,0.011773514687327609
+Z249,20,8,Al Marwah,Al Fajr Clinic,مستوصف الفجر,21.66936936936937,39.26925120772947,34.2,PVC,23.9,2.8,sand,normal,False,6,0.003854737965609964
+Z250,20,9,Al Marwah,Al Madinah Petrol Station,محطة وقود المدينة,21.66936936936937,39.28857487922705,47.2,PVC,13.1,2.4,sand,low,True,2,0.001689726946232383
+Z251,20,10,Al Marwah,Al Furqan Mall,مجمع الفرقان,21.66936936936937,39.30789855072464,35.9,PVC,11.6,2.0,sand,normal,False,4,0.0025670301932048945
+Z252,20,11,Al Marwah,Al Madinah Roundabout,دوار المدينة,21.66936936936937,39.32722222222222,31.1,HDPE,4.6,2.5,clay,normal,False,8,0.003554271596202354
+Z253,21,0,Obhur,Al Riyadh Bakery,مخبز الرياض,21.68738738738739,39.11466183574879,25.9,ductile iron,21.6,2.8,saline,normal,False,5,0.003450387974108499
+Z254,21,1,Obhur,Al Nakheel Clinic,مستوصف النخيل,21.68738738738739,39.13398550724637,21.8,ductile iron,23.3,1.0,saline,normal,True,0,0.0017181049211646168
+Z255,21,2,Obhur,Al Andalus Bakery,مخبز الأندلس,21.68738738738739,39.15330917874396,34.8,PVC,26.0,2.5,sand,normal,False,19,0.008723562309492477
+Z256,21,3,Obhur,Al Furqan Market,سوق الفرقان,21.68738738738739,39.17263285024154,42.2,PVC,20.3,1.4,clay,normal,False,2,0.0022063724300672273
+Z257,21,4,Al Naeem,Al Zahra School,مدرسة الزهراء,21.68738738738739,39.19195652173913,43.2,PVC,19.5,2.8,sand,normal,False,15,0.006916584776163568
+Z258,21,5,Al Naeem,Al Wurud Roundabout,دوار الورود,21.68738738738739,39.21128019323671,36.0,HDPE,13.8,2.2,sand,normal,False,12,0.005240948783648882
+Z259,21,6,Al Naeem,Al Safwa Roundabout,دوار الصفوة,21.68738738738739,39.2306038647343,40.9,ductile iron,15.5,2.5,sand,low,False,4,0.0025558090261766885
+Z260,21,7,Al Naeem,Al Qimma Mosque,مسجد القمة,21.68738738738739,39.24992753623188,25.2,ductile iron,19.3,1.3,sand,normal,False,5,0.0033311070331245862
+Z261,21,8,Al Marwah,Al Wurud Park,حديقة الورود,21.68738738738739,39.26925120772947,31.4,ductile iron,23.6,2.2,clay,normal,False,9,0.0050229583012972945
+Z262,21,9,Al Marwah,Al Qimma Petrol Station,محطة وقود القمة,21.68738738738739,39.28857487922705,44.9,ductile iron,15.3,2.4,clay,normal,False,4,0.0027788543657606244
+Z263,21,10,Al Marwah,Al Khair School,مدرسة الخير,21.68738738738739,39.30789855072464,44.1,HDPE,13.4,2.8,sand,normal,True,6,0.0030378673246714578
+Z264,21,11,Al Marwah,Al Riyadh Mall,مجمع الرياض,21.68738738738739,39.32722222222222,29.0,PVC,13.6,2.8,sand,normal,True,4,0.0026428796500239313
+Z265,22,0,Obhur,Al Jawhara School,مدرسة الجوهرة,21.705405405405408,39.11466183574879,42.8,PVC,25.0,2.6,saline,normal,True,8,0.004647128195371432
+Z266,22,1,Obhur,Al Jawhara Mosque,مسجد الجوهرة,21.705405405405408,39.13398550724637,34.5,HDPE,12.7,2.9,saline,normal,False,1,0.0011919644109641483
+Z267,22,2,Obhur,Al Bahr Clinic,مستوصف البحر,21.705405405405408,39.15330917874396,48.9,HDPE,11.5,1.6,sand,normal,False,3,0.0018902997222765806
+Z268,22,3,Obhur,Al Nahda Market,سوق النهضة,21.705405405405408,39.17263285024154,29.5,ductile iron,15.3,1.5,clay,normal,False,16,0.007162416009596241
+Z269,22,4,Al Naeem,Al Safwa Mall,مجمع الصفوة,21.705405405405408,39.19195652173913,47.8,ductile iron,17.0,1.5,sand,normal,False,7,0.003951181266182628
+Z270,22,5,Al Naeem,Al Safwa Park,حديقة الصفوة,21.705405405405408,39.21128019323671,31.4,HDPE,12.4,2.8,sand,normal,False,9,0.004106153494478214
+Z271,22,6,Al Naeem,Al Iman Mall,مجمع الإيمان,21.705405405405408,39.2306038647343,36.6,HDPE,13.4,0.9,sand,normal,True,7,0.003403164128324426
+Z272,22,7,Al Naeem,Al Salam Mosque,مسجد السلام,21.705405405405408,39.24992753623188,39.9,PVC,15.6,2.8,sand,high,False,4,0.003071231737442602
+Z273,22,8,Al Marwah,Al Jawhara Roundabout,دوار الجوهرة,21.705405405405408,39.26925120772947,30.7,ductile iron,18.7,2.5,sand,normal,False,18,0.008050316596415207
+Z274,22,9,Al Marwah,Al Basateen Roundabout,دوار البساتين,21.705405405405408,39.28857487922705,40.4,HDPE,13.4,0.9,sand,normal,False,4,0.002307273717365522
+Z275,22,10,Al Marwah,Al Rahma School,مدرسة الرحمة,21.705405405405408,39.30789855072464,24.0,PVC,14.7,2.5,clay,normal,False,3,0.002321495343795633
+Z276,22,11,Al Marwah,Al Basateen Pharmacy,صيدلية البساتين,21.705405405405408,39.32722222222222,27.8,HDPE,13.2,2.7,sand,low,False,1,0.001058899778679631
+Z277,23,0,Obhur,Al Madinah Pharmacy,صيدلية المدينة,21.723423423423423,39.11466183574879,29.4,HDPE,10.6,2.1,saline,normal,False,0,0.0007710443872948402
+Z278,23,1,Obhur,Al Rahma Market,سوق الرحمة,21.723423423423423,39.13398550724637,46.2,ductile iron,23.8,0.8,saline,normal,False,6,0.003938618011925754
+Z279,23,2,Obhur,Al Wafa Pharmacy,صيدلية الوفاء,21.723423423423423,39.15330917874396,25.0,PVC,19.0,3.0,sand,low,False,2,0.001897057793942193
+Z280,23,3,Obhur,Al Yasmin Roundabout,دوار الياسمين,21.723423423423423,39.17263285024154,42.6,HDPE,10.9,1.3,sand,normal,False,5,0.0026052393422086513
+Z281,23,4,Al Naeem,Al Zahra Bakery,مخبز الزهراء,21.723423423423423,39.19195652173913,31.8,ductile iron,21.7,1.8,sand,normal,False,3,0.0027251897798484257
+Z282,23,5,Al Naeem,Al Amal Clinic,مستوصف الأمل,21.723423423423423,39.21128019323671,46.0,PVC,20.8,2.8,sand,normal,True,14,0.006614613866950714
+Z283,23,6,Al Naeem,Al Taqwa Pharmacy,صيدلية التقوى,21.723423423423423,39.2306038647343,39.5,HDPE,10.2,1.4,sand,normal,False,1,0.0011261785790155003
+Z284,23,7,Al Naeem,Al Waha School,مدرسة الواحة,21.723423423423423,39.24992753623188,31.8,HDPE,14.2,1.4,sand,normal,True,6,0.0030606195341826843
+Z285,23,8,Al Marwah,Al Fajr Park,حديقة الفجر,21.723423423423423,39.26925120772947,46.7,ductile iron,15.7,2.9,sand,normal,True,6,0.0035270472116692908
+Z286,23,9,Al Marwah,Al Nakheel Bakery,مخبز النخيل,21.723423423423423,39.28857487922705,20.5,HDPE,13.3,1.2,sand,normal,True,6,0.003035065515352648
+Z287,23,10,Al Marwah,Al Andalus Park,حديقة الأندلس,21.723423423423423,39.30789855072464,30.2,ductile iron,16.0,2.8,sand,high,True,8,0.004641913332323788
+Z288,23,11,Al Marwah,Al Muruj Park,حديقة المروج,21.723423423423423,39.32722222222222,40.9,HDPE,7.2,1.7,sand,high,True,1,0.001243556869236285
+Z289,24,0,Obhur,Al Nakheel Market,سوق النخيل,21.74144144144144,39.11466183574879,39.1,PVC,34.5,0.8,saline,normal,False,11,0.006381893826933344
+Z290,24,1,Obhur,Al Zahra Mall,مجمع الزهراء,21.74144144144144,39.13398550724637,27.9,ductile iron,15.6,1.5,saline,normal,False,11,0.00534910950496662
+Z291,24,2,Obhur,Al Wafa Mall,مجمع الوفاء,21.74144144144144,39.15330917874396,38.0,PVC,31.8,2.2,sand,normal,False,36,0.01531183273612111
+Z292,24,3,Obhur,Al Manar Mosque,مسجد المنار,21.74144144144144,39.17263285024154,39.2,PVC,25.4,2.9,sand,low,True,12,0.005825898095390772
+Z293,24,4,Al Naeem,Al Iman Market,سوق الإيمان,21.74144144144144,39.19195652173913,25.1,PVC,10.6,0.8,sand,normal,True,6,0.0032615447989452193
+Z294,24,5,Al Naeem,Al Khair Pharmacy,صيدلية الخير,21.74144144144144,39.21128019323671,49.3,ductile iron,19.2,2.2,sand,normal,True,8,0.004422014895879956
+Z295,24,6,Al Naeem,Al Zahra Clinic,مستوصف الزهراء,21.74144144144144,39.2306038647343,25.6,HDPE,10.3,2.1,sand,normal,False,4,0.0022245970159961268
+Z296,24,7,Al Naeem,Al Iman Petrol Station,محطة وقود الإيمان,21.74144144144144,39.24992753623188,47.0,HDPE,8.7,2.2,clay,normal,False,5,0.002550434629358088
+Z297,24,8,Al Marwah,Al Sahil Mall,مجمع الساحل,21.74144144144144,39.26925120772947,38.2,ductile iron,17.1,1.0,clay,normal,False,14,0.006512890794362406
+Z298,24,9,Al Marwah,Al Wurud Petrol Station,محطة وقود الورود,21.74144144144144,39.28857487922705,44.2,HDPE,8.1,2.5,clay,low,True,0,0.0005856564372262562
+Z299,24,10,Al Marwah,Al Khair Park,حديقة الخير,21.74144144144144,39.30789855072464,47.3,HDPE,8.5,2.3,sand,normal,False,6,0.002910944657443646
+Z300,24,11,Al Marwah,Al Bahr Pharmacy,صيدلية البحر,21.74144144144144,39.32722222222222,36.7,HDPE,14.6,2.5,sand,normal,True,4,0.0023416304506679864

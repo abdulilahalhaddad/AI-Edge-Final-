@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aquira Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: an operations console. Controls and results on top, Atlanta street map left, the agent's brief, chat and trace right, trend and log below. White and blue only. */
+:root{--paper:#ffffff;--wash:#f2f7fd;--line:#cfe0f5;--ink:#10233f;--ink2:#5a6b82;--blue:#257de0;--deep:#0e3d7e;--crit:#c8322f;
+--display:"Sora","Segoe UI",system-ui,sans-serif;--body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--display);color:var(--deep);text-wrap:balance;margin:0}
+button,input,select{font:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1480px;margin:0 auto;padding:20px 20px 48px;display:flex;flex-direction:column;gap:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:28px}
+.top p{margin:4px 0 0;color:var(--ink2);max-width:70ch}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{padding:3px 11px;border-radius:999px;background:var(--wash);border:1px solid var(--line);color:var(--deep);font-size:13px;white-space:nowrap}
+.badge.warn{border-color:var(--crit);color:var(--crit);background:#fff}
+</style>
+<header class="top">
+  <div>
+    <h1>Aquira Planner: Atlanta</h1>
+    <p>An AI agent that decides where leak-detecting radar vehicles drive tonight, street by street, and explains why. The streets are Atlanta's. The pipes, leaks, weather and reports are simulated.</p>
+  </div>
+  <div class="badges">
+    <span class="badge warn">Simulated leaks, not real findings</span>
+    <span class="badge" id="b-mode">Planner: starting</span>
+    <span class="badge" id="b-day">Day 1 of 30</span>
+  </div>
+</header>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:12px 14px;background:var(--wash);border:1px solid var(--line);border-radius:10px}
+.bar label{display:flex;align-items:center;gap:8px;color:var(--ink2);font-size:14px}
+.bar input[type=number],.bar select,.maptools select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+.bar input[type=number]{width:60px}
+.btn{padding:8px 16px;border-radius:8px;border:1px solid var(--blue);background:var(--paper);color:var(--deep);font-weight:500;cursor:pointer}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.sep{width:1px;align-self:stretch;background:var(--line)}
+#status{color:var(--ink2);font-size:14px;margin-left:auto;text-align:right;max-width:46ch}
+</style>
+<section class="bar" aria-label="Controls">
+  <label for="cars">Cars tonight <input id="cars" type="number" min="1" max="5" value="2"></label>
+  <button class="btn primary" id="plan" disabled>Plan tonight</button>
+  <button class="btn" id="approve" disabled>Approve and run the night</button>
+  <span class="sep"></span>
+  <label for="autoN">Auto-run <select id="autoN"><option value="3">3 nights</option><option value="7">7 nights</option><option value="30">to the end</option></select></label>
+  <button class="btn" id="auto" disabled>Start</button>
+  <span class="sep"></span>
+  <label for="useclaude"><input id="useclaude" type="checkbox" checked> Plan with Claude</label>
+  <button class="btn" id="restart" disabled>Restart</button>
+  <span id="status" role="status">Starting the simulator.</span>
+</section>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.tile span{display:block;color:var(--ink2);font-size:13px}
+.tile b{font-family:var(--display);font-size:24px;color:var(--deep);font-variant-numeric:tabular-nums}
+.tile small{display:block;color:var(--ink2);font-size:12.5px;min-height:1.2em}
+.assume{color:var(--ink2);font-size:13px;margin:6px 0 0}
+.assume input{width:64px;padding:2px 6px;border:1px solid var(--line);border-radius:6px}
+</style>
+<section aria-label="Results so far">
+  <div class="tiles" id="tiles">
+    <div class="tile"><span>Nights run</span><b>0</b><small>of 30</small></div>
+    <div class="tile"><span>Leaks found</span><b>0</b><small>&nbsp;</small></div>
+    <div class="tile"><span>Leak-days avoided</span><b>0</b><small>against fixed rotation</small></div>
+    <div class="tile"><span>Water saved</span><b>0 m³</b><small>against fixed rotation</small></div>
+    <div class="tile"><span>False crew visits</span><b>0</b><small>&nbsp;</small></div>
+    <div class="tile"><span>Street scanned</span><b>0 km</b><small>&nbsp;</small></div>
+  </div>
+  <p class="assume">Three baseline policies run on the same simulated city every night, with the same number of cars, so each figure can be compared. Water figures assume a small, medium or large leak loses 8, 40 or 150 m³ a day, and <label for="cost">water costs $<input id="cost" type="number" min="0" step="0.1" value="1.5"> per m³</label>. These are placeholders, not sourced figures.</p>
+</section>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;align-items:start}
+@media (max-width:960px){.main,.lower{grid-template-columns:minmax(0,1fr)!important}}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.maptools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;font-size:13px;color:var(--ink2)}
+.maptools .sp{flex:1}
+#clock{font-family:var(--display);color:var(--deep);font-variant-numeric:tabular-nums;min-width:52px;text-align:right;font-size:15px}
+.mapbox{position:relative;height:700px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;touch-action:none;cursor:grab}
+.mapbox canvas{display:block;width:100%;height:100%}
+#tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12.5px;box-shadow:0 2px 8px rgba(16,35,63,.12);max-width:260px;display:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:13px;color:var(--ink2);align-items:center}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.legend i.dash{border-top-style:dashed;border-top-width:2px}
+.ramp{display:inline-block;width:90px;height:10px;border:1px solid var(--line);border-radius:3px;background:linear-gradient(90deg,#fff,#84b9f3);vertical-align:middle;margin:0 6px}
+.cap{color:var(--ink2);font-size:13px;margin:8px 0 0}
+#zonecard{margin-top:10px;padding:10px 12px;background:var(--wash);border:1px solid var(--line);border-radius:8px;font-size:13.5px;display:none}
+#zonecard h3{font-size:15px;margin-bottom:4px}
+#zonecard dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 14px;margin:6px 0}
+#zonecard dt{color:var(--ink2);font-size:12px}#zonecard dd{margin:0}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.tab{padding:8px 11px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink2);cursor:pointer;font-weight:500}
+.tab[aria-selected=true]{color:var(--deep);border-bottom-color:var(--blue)}
+.pane{display:none;max-height:790px;overflow-y:auto;overflow-wrap:anywhere}
+.pane.on{display:block}
+.pane h2{font-size:19px;margin:6px 0}.pane h3{font-size:16px;margin:12px 0 4px}
+.pane p{margin:6px 0}.pane ul{margin:4px 0;padding-left:20px}
+.note{color:var(--ink2)}
+.item{padding:10px 0;border-bottom:1px solid var(--line)}
+.item b{color:var(--deep)}.item .read{color:var(--ink2);font-size:13px;margin-top:4px}
+.item img{max-width:220px;border:1px solid var(--line);border-radius:6px;margin-top:6px;display:block}
+.msg{padding:9px 12px;border-radius:10px;margin:8px 0;max-width:92%}
+.msg.user{background:var(--blue);color:#fff;margin-left:auto;width:fit-content}
+.msg.bot{background:var(--wash);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chatrow{display:flex;gap:8px;margin-top:10px}
+.chatrow input{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink2);font-weight:500;white-space:nowrap}
+td.n,th.n{text-align:right}
+.ok{color:var(--deep);font-weight:500}.bad{color:var(--crit);font-weight:600}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:var(--wash);color:var(--deep);white-space:nowrap}
+.pill.fail{border-color:var(--crit);color:var(--crit);background:#fff}
+.barcell{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.barcell i{display:block;height:10px;background:var(--blue);border-radius:0 4px 4px 0;min-width:2px}
+details{border:1px solid var(--line);border-radius:8px;margin:6px 0;padding:6px 10px}
+details summary{cursor:pointer;color:var(--deep);font-weight:500}
+details pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--wash);padding:8px;border-radius:6px;margin:6px 0;max-height:220px;overflow:auto}
+.trace-note{padding:6px 10px;border-left:3px solid var(--blue);background:var(--wash);margin:6px 0;font-size:13.5px}
+</style>
+<section class="main">
+  <div class="card">
+    <div class="maptools">
+      <button class="btn sm" id="z-fit">Whole city</button>
+      <span id="carbtns"></span>
+      <button class="btn sm" id="z-in" aria-label="Zoom in">+</button>
+      <button class="btn sm" id="z-out" aria-label="Zoom out">−</button>
+      <label for="layer">Colour zones by <select id="layer"><option value="auto">Leak risk</option><option value="days">Days since last scan</option><option value="age">Pipe age</option><option value="hist">Leaks in the last 5 years</option><option value="ground">Ground (harder for radar is darker)</option></select></label>
+      <span class="sp"></span>
+      <button class="btn sm" id="play" disabled>Play the night</button>
+      <span id="clock">21:00</span>
+    </div>
+    <div class="mapbox" id="mapbox">
+      <canvas id="map" role="img" aria-label="Street map of Atlanta with tonight's routes"></canvas>
+      <div id="tip"></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div id="zonecard"></div>
+    <p class="cap">Scroll or pinch to zoom, drag to move, click a zone for its details. Zoom in on a route to see each street driven once in each direction, offset to the right-hand side of travel. Street network © OpenStreetMap contributors.</p>
+  </div>
+  <div class="card">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-t="brief">Brief</button>
+      <button class="tab" role="tab" aria-selected="false" data-t="chat">Chat</button>
+      <button class="tab" role="tab" aria-selected="false" data-t="feed">Feed</button>
+      <button class="tab" role="tab" aria-selected="false" data-t="plan">Plan</button>
+      <button class="tab" role="tab" aria-selected="false" data-t="trace">Agent trace</button>
+      <button class="tab" role="tab" aria-selected="false" data-t="eval">Evaluation</button>
+      <button class="tab" role="tab" aria-selected="false" data-t="about">About</button>
+    </div>
+    <div class="pane on" id="p-brief"><p class="note">Press <b>Plan tonight</b>. The planner reads today's feed (alarms, ATL311 requests in English and Spanish, crew notes, repair reports with photos, road-closure notices), picks the zones, routes each car along real streets and writes its brief here.</p><p class="note">Then ask it questions in <b>Chat</b>, see what it did in <b>Agent trace</b>, and press <b>Approve and run the night</b> to see what the scans find.</p></div>
+    <div class="pane" id="p-chat">
+      <div id="chatlog"></div>
+      <div class="chips" id="chips"></div>
+      <form class="chatrow" id="chatform"><input id="chatin" type="text" placeholder="Ask about tonight's plan or change it" aria-label="Message to the planner" disabled><button class="btn primary" id="chatsend" disabled>Send</button></form>
+    </div>
+    <div class="pane" id="p-feed"><p class="note">Today's feed appears here after planning, with how each item was read.</p></div>
+    <div class="pane" id="p-plan"><p class="note">No plan yet.</p></div>
+    <div class="pane" id="p-trace"><p class="note">After planning, this lists every step the planner took: each model call and each tool call, with what was asked and what came back.</p></div>
+    <div class="pane" id="p-eval"></div>
+    <div class="pane" id="p-about">
+      <h2>What this is</h2>
+      <p>Aquira is a startup idea for finding water leaks in buried pipes with ground-penetrating radar mounted on vehicles. A vehicle covers far more ground in a night than a crew on foot, so the valuable question becomes where to send it. This page is the agent that answers it, built for MIT 15.071, Project 2.</p>
+      <h3>What the agent does, and what it leaves to tools</h3>
+      <ul>
+        <li><b>The agent</b> reads free text and photos, decides which reports are real leaks, duplicates or run-off, weighs conflicts, follows the lead's instructions and explains the plan.</li>
+        <li><b>A risk model</b> scores each zone's chance of an unfound leak from pipe age, material, pressure and leak history, raised or lowered by the agent's signals.</li>
+        <li><b>A router</b> picks zones for each car, orders them for distance and traffic, and drives every street once in each direction, because mains run on both sides.</li>
+        <li><b>A validator</b> checks every plan: no closed streets, no overrun shift, every flagged area routed or deferred with a reason.</li>
+      </ul>
+      <h3>How a night works</h3>
+      <ul>
+        <li>The city is Atlanta's street network: about 2,800 km of street in 151 zones of 1.6 km.</li>
+        <li>The shift runs 21:00 to 06:00. Zones with busy corridors are scanned between 23:00 and 05:00.</li>
+        <li>Each scan is compared with an earlier pass taken in similar ground conditions (rain, sprinklers, freeze).</li>
+        <li>You approve. The simulator runs the scans and tomorrow's feed reports what was found.</li>
+      </ul>
+      <h3>Limits</h3>
+      <ul>
+        <li>Only the streets are real. Pipe ages and materials, soil, leaks, weather, requests, landmarks and photos are generated.</li>
+        <li>We wrote the simulator, so results show the design works under our assumptions, not that radar finds real leaks.</li>
+        <li>The street data has no road names or classes. Busy corridors are estimated from the network's shape, not measured traffic.</li>
+        <li>Routes are valid street-by-street paths, not proven shortest ones.</li>
+        <li>With "Plan with Claude" off, keyword rules and a fixed procedure stand in for the agent. The badge at the top says which is in use.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.lower h2{font-size:18px;margin-bottom:4px}
+#chartbox{position:relative;height:300px}
+#chartbox canvas{width:100%;height:100%;display:block}
+#ctip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12.5px;box-shadow:0 2px 8px rgba(16,35,63,.12);display:none;white-space:nowrap}
+#logbox{max-height:330px;overflow:auto}
+</style>
+<section class="lower">
+  <div class="card">
+    <h2>Leaks found, night by night</h2>
+    <p class="cap" style="margin:0 0 6px">Running total for this session and for three baseline policies on the same simulated city.</p>
+    <div id="chartbox"><canvas id="chart" role="img" aria-label="Line chart of cumulative leaks found per night for this session and three baselines"></canvas><div id="ctip"></div></div>
+  </div>
+  <div class="card">
+    <h2>Decision log</h2>
+    <p class="cap" style="margin:0 0 6px">One row per approved night.</p>
+    <div id="logbox"><p class="note">No nights run yet.</p></div>
+  </div>
+</section>
+</div>
+
+<script src="atlanta.js"></script>
+<script src="sim.js"></script>
+<script>
+"use strict";
+const EVAL = /*EVAL*/null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = (x, d = 0) => Number(x).toLocaleString("en-US", {maximumFractionDigits:d});
+const CARS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"], INK = "#10233f", INK2 = "#5a6b82", CRIT = "#c8322f";
+const SERIES = [["you", "This session", "#257de0"], ["pipeline", "Keyword rules", "#00b894"], ["structured", "Risk score only", "#f47230"], ["rotation", "Fixed rotation", "#7b8798"]];
+let api = null, sample = null, zones = [], st = null, view = null, brief = "", feed = null, signals = [], chatMsgs = [], busy = false, P = null, trace = [], selZone = null, plannerUsed = "", auto = false;
+const TESTS = {};                       // scenario id -> {claude:{pass, runs, detail}, standin:{pass, runs, detail}}
+
+function md(text){
+  const out = []; let list = false;
+  for (const raw of String(text || "").split("\n")){
+    let l = esc(raw).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*]+)\*/g, "$1<i>$2</i>").replace(/`([^`]+)`/g, "<code>$1</code>");
+    const li = /^\s*[-*]\s+(.*)$/.exec(l), h = /^(#{1,4})\s+(.*)$/.exec(l);
+    if (li){ if (!list){ out.push("<ul>"); list = true; } out.push("<li>" + li[1] + "</li>"); continue; }
+    if (list){ out.push("</ul>"); list = false; }
+    if (h) out.push(h[1].length <= 2 ? "<h2>" + h[2] + "</h2>" : "<h3>" + h[2] + "</h3>");
+    else if (/^\s*\|.*\|\s*$/.test(raw)){ if (!/^\s*\|[\s:|-]+\|\s*$/.test(raw)) out.push("<p>" + l.replace(/^\s*\||\|\s*$/g, "").split("|").map(x => x.trim()).join(" · ") + "</p>"); }
+    else if (l.trim()) out.push("<p>" + l + "</p>");
+  }
+  if (list) out.push("</ul>");
+  return out.join("");
+}
+const status = t => { $("status").textContent = t; };
+const useClaude = () => !!sample && $("useclaude").checked;
+function setBusy(b){
+  busy = b; const ready = !!api && !b, done = st && st.done;
+  $("plan").disabled = !ready || done; $("restart").disabled = !api || (b && !auto); $("approve").disabled = !ready || !view || done; $("auto").disabled = !api || done || (b && !auto);
+  $("chatin").disabled = $("chatsend").disabled = !ready || !view; $("play").disabled = !view;
+  document.querySelectorAll("[data-run]").forEach(x => { x.disabled = b || (x.dataset.run === "claude" && !sample); });
+}
+function badges(){
+  $("b-mode").textContent = "Planner: " + (useClaude() ? "Claude agent" : "rule-based stand-in");
+  if (st) $("b-day").textContent = st.done ? "Simulation finished" : "Day " + st.day + " of " + st.days;
+}
+function layerInfo(){
+  const k = $("layer").value, by = f => zones.map(f);
+  if (k === "days" || (k === "auto" && !view)) return {vals:st.days_since, top:16, label:"Days since last scan", lo:"0", hi:"16+"};
+  if (k === "age") return {vals:by(q => q.age), top:110, label:"Pipe age", lo:"new", hi:"110 yrs"};
+  if (k === "hist"){ const v = by(q => q.leaks_last_5y), top = Math.max(...v); return {vals:v, top, label:"Leaks in the last 5 years", lo:"0", hi:String(top)}; }
+  if (k === "ground") return {vals:by(q => ({"sandy fill":0.15, "red clay":0.55, "saturated clay":1})[q.ground]), top:1, label:"Ground", lo:"sandy fill", hi:"saturated clay"};
+  const top = Math.max(0.3, ...view.p_leak); return {vals:view.p_leak, top, label:"Chance of an unfound leak", lo:"0", hi:top.toFixed(2)};
+}
+function selectZone(zid){
+  selZone = zid; const d = api.zone_detail(zid), box = $("zonecard"); if (!d){ box.style.display = "none"; return; }
+  const t = d.tonight, row = (k, v) => "<div><dt>" + esc(k) + "</dt><dd>" + esc(v) + "</dd></div>";
+  box.innerHTML = "<h3>" + esc(d.zone) + " · " + esc(d.neighbourhood) + "</h3><div class='note'>Landmark used in reports: " + esc(d.landmark) + " (invented name)</div><dl>" +
+    row("Street", d.street_km + " km (" + d.drive_km + " km to drive both sides)") + row("Mains", d.material + ", about " + d.age + " years, " + d.depth_m + " m deep") + row("Ground", d.ground) +
+    row("Pressure", d.pressure) + row("Busy corridors", d.busy ? "yes, " + Math.round(d.busy_share * 100) + "% of street" : "no") + row("Leaks, last 5 years", d.leaks_last_5y) +
+    row("Days since last scan", d.days_since_scan) + row("Scanned this session", d.scans.length ? "night " + d.scans.join(", ") : "not yet") +
+    row("Leaks found here", d.found.length ? d.found.map(f => f.size + " on night " + f.day).join("; ") : "none") +
+    (t ? row("Chance of an unfound leak", t.p_leak) + row("Chance a scan tonight catches it", t.p_detect_tonight) + row("Signals today", t.signals || "none") + row("In tonight's plan", t.in_plan ? "car " + t.in_plan.car + ", " + t.in_plan.eta + " to " + t.in_plan.leaves + " (" + t.in_plan.mode + ")" : (t.closed_tonight ? "no, closed" : "no")) : "") +
+    "</dl>" + (view ? '<button class="btn sm" id="askwhy">Ask the planner about ' + esc(d.zone) + "</button>" : "");
+  box.style.display = "block";
+  const b = $("askwhy"); if (b) b.addEventListener("click", () => { showTab("chat"); sendChat("Why is " + d.zone + (t && t.in_plan ? "" : " not") + " in tonight's plan?"); });
+  MAP.redraw(false);
+}
+function showTab(t){
+  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x.dataset.t === t ? "true" : "false"));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "p-" + t));
+}
+
+/* ------------------------------------------------------------------ map (canvas) */
+const MAP = (function(){
+  const cv = $("map"), box = $("mapbox"), ctx = cv.getContext("2d"), base = document.createElement("canvas"), bctx = base.getContext("2d"), tip = $("tip");
+  const X = ATL.x, Y = ATL.y, cell = ATL.cell, maxX = Math.max(...X), maxY = Math.max(...Y);
+  const cellIdx = {}; ATL.zones.forEach((z, i) => { cellIdx[z.row + "," + z.col] = i; });
+  let W = 0, H = 0, dpr = 1, v = {s:1, ox:0, oy:0}, playT = null, raf = 0, tracks = [];
+  const sx = x => (x - v.ox) * v.s, sy = y => H - (y - v.oy) * v.s;
+  function fitBox(x0, y0, x1, y1, pad = 24){ const s = Math.min((W - 2 * pad) / (x1 - x0), (H - 2 * pad) / (y1 - y0)); v = {s, ox:x0 - (W / s - (x1 - x0)) / 2, oy:y0 - (H / s - (y1 - y0)) / 2}; redraw(true); }
+  const fit = () => fitBox(0, 0, maxX, maxY);
+  function resize(){ dpr = window.devicePixelRatio || 1; W = box.clientWidth; H = box.clientHeight; for (const c of [cv, base]){ c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); } fit(); }
+  const shade = t => { t = Math.max(0, Math.min(1, t)); const a = [255, 255, 255], b = [132, 185, 243]; return "rgb(" + a.map((c, i) => Math.round(c + (b[i] - c) * t)).join(",") + ")"; };
+  function drawBase(){
+    const c = bctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = "#fff"; c.fillRect(0, 0, W, H);
+    if (st){ const L = layerInfo(), vals = L.vals, top = L.top;
+      ATL.zones.forEach((z, i) => { c.fillStyle = shade(vals[i] / top); c.fillRect(sx(z.col * cell) + 1, sy((z.row + 1) * cell) + 1, cell * v.s - 2, cell * v.s - 2); }); }
+    for (const pass of [0, 1]){ c.beginPath();
+      for (let e = 0; e < ATL.ea.length; e++){ if (((ATL.ef[e] >> 2) & 1) !== pass) continue; const a = ATL.ea[e], b = ATL.eb[e]; c.moveTo(sx(X[a]), sy(Y[a])); c.lineTo(sx(X[b]), sy(Y[b])); }
+      c.strokeStyle = pass ? "#5f86b8" : "#9db4d1"; c.lineWidth = pass ? Math.min(3, Math.max(1.1, v.s / 26)) : Math.min(1.6, Math.max(0.5, v.s / 60)); c.stroke(); }
+    if (v.s > 34){ c.fillStyle = INK2; c.font = "500 11px IBM Plex Sans, sans-serif"; c.textAlign = "center"; const seen = new Set();
+      for (const h of ATL.hoods){ if (seen.has(h.name)) continue; seen.add(h.name); const px = sx(h.x), py = sy(h.y); if (px > 0 && px < W && py > 0 && py < H){ c.strokeStyle = "#fff"; c.lineWidth = 3; c.strokeText(h.name, px, py); c.fillText(h.name, px, py); } } }
+  }
+  function leg(c, nodes, off){ c.beginPath();
+    for (let i = 0; i < nodes.length - 1; i++){ const ax = sx(X[nodes[i]]), ay = sy(Y[nodes[i]]), bx = sx(X[nodes[i + 1]]), by = sy(Y[nodes[i + 1]]), d = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / d * off, ny = (bx - ax) / d * off; c.moveTo(ax + nx, ay + ny); c.lineTo(bx + nx, by + ny); }
+    c.stroke(); }
+  function marker(c, x, y, col, label, diamond){ c.save(); c.translate(x, y); if (diamond) c.rotate(Math.PI / 4); c.fillStyle = col; c.strokeStyle = "#fff"; c.lineWidth = 2; const r = diamond ? 8 : 9;
+    c.beginPath(); if (diamond) c.rect(-r, -r, 2 * r, 2 * r); else c.arc(0, 0, r, 0, 7); c.fill(); c.stroke(); c.restore();
+    c.fillStyle = "#fff"; c.font = "600 11px IBM Plex Sans, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(label, x, y + 0.5); c.textBaseline = "alphabetic"; }
+  function draw(){
+    if (!W || !H || !base.width || !base.height) return;
+    const c = ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(base, 0, 0); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const off = Math.min(3, Math.max(0.6, v.s / 60));
+    if (view){
+      for (const zid in view.closed){ const z = ATL.zones[zoneIndex[zid]]; if (!z) continue; const x = sx(z.col * cell), y = sy((z.row + 1) * cell), w = cell * v.s;
+        c.strokeStyle = CRIT; c.lineWidth = 2; c.strokeRect(x + 2, y + 2, w - 4, w - 4); c.beginPath(); c.moveTo(x + 6, y + 6); c.lineTo(x + w - 6, y + w - 6); c.moveTo(x + w - 6, y + 6); c.lineTo(x + 6, y + w - 6); c.stroke(); }
+      for (const e of (view.plan.excluded || []).slice(0, 80)){ const z = ATL.zones[zoneIndex[e.zone]]; if (!z) continue; c.setLineDash([4, 4]); c.strokeStyle = INK2; c.lineWidth = 1.2; c.strokeRect(sx(z.col * cell) + 3, sy((z.row + 1) * cell) + 3, cell * v.s - 6, cell * v.s - 6); c.setLineDash([]); }
+      for (const car of view.plan.cars){ const col = CARS[(car.car - 1) % CARS.length];
+        c.strokeStyle = col; c.globalAlpha = 0.55; c.lineWidth = 1.2; c.setLineDash([5, 4]); for (const l of car.legs) if (l.kind === "dead") leg(c, l.nodes, off);
+        c.setLineDash([]); c.globalAlpha = 1; c.lineWidth = Math.min(2.4, Math.max(1.4, v.s / 40)); for (const l of car.legs) if (l.kind === "scan") leg(c, l.nodes, off); }
+      for (const car of view.plan.cars){ const col = CARS[(car.car - 1) % CARS.length];
+        car.stops.forEach((s, k) => { const z = ATL.zones[zoneIndex[s.zone]]; let x = sx((z.col + 0.5) * cell), y = sy((z.row + 0.5) * cell);
+          if (s.mode === "active" && s._spot !== undefined){ x = sx(X[s._spot]); y = sy(Y[s._spot]); } marker(c, x, y, col, String(k + 1), s.mode === "active"); }); }
+    }
+    if (selZone && zoneIndex[selZone] !== undefined){ const z = ATL.zones[zoneIndex[selZone]]; c.strokeStyle = INK; c.lineWidth = 2.5; c.strokeRect(sx(z.col * cell) + 1, sy((z.row + 1) * cell) + 1, cell * v.s - 2, cell * v.s - 2); }
+    if (st) for (const f of st.found){ const x = sx(X[f.node]), y = sy(Y[f.node]); c.fillStyle = "#0e3d7e"; c.strokeStyle = "#fff"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, y - 8); c.quadraticCurveTo(x + 6, y, x, y + 4); c.quadraticCurveTo(x - 6, y, x, y - 8); c.fill(); c.stroke(); }
+    const dx = sx(X[AquiraSim.DEPOT]), dy = sy(Y[AquiraSim.DEPOT]); c.fillStyle = INK; c.strokeStyle = "#fff"; c.lineWidth = 2; c.beginPath();
+    for (let i = 0; i < 10; i++){ const r = i % 2 ? 4.5 : 10, a = -Math.PI / 2 + i * Math.PI / 5; c[i ? "lineTo" : "moveTo"](dx + r * Math.cos(a), dy + r * Math.sin(a)); } c.closePath(); c.fill(); c.stroke();
+    if (playT !== null) for (const tr of tracks){ let i = 0; while (i < tr.t.length - 1 && tr.t[i + 1] < playT) i++; const j = Math.min(i + 1, tr.t.length - 1), f = tr.t[j] > tr.t[i] ? Math.min(1, Math.max(0, (playT - tr.t[i]) / (tr.t[j] - tr.t[i]))) : 0;
+      const x = sx(X[tr.n[i]] + (X[tr.n[j]] - X[tr.n[i]]) * f), y = sy(Y[tr.n[i]] + (Y[tr.n[j]] - Y[tr.n[i]]) * f); c.fillStyle = "#fff"; c.strokeStyle = tr.col; c.lineWidth = 4; c.beginPath(); c.arc(x, y, 8, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = INK; c.font = "600 10px IBM Plex Sans, sans-serif"; c.textAlign = "center"; c.fillText(String(tr.car), x, y + 3.5); }
+    const km = [0.5, 1, 2, 5].find(k => k * v.s > 60) || 5; c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(14, H - 14); c.lineTo(14 + km * v.s, H - 14); c.stroke(); c.fillStyle = INK; c.font = "11px IBM Plex Sans, sans-serif"; c.textAlign = "left"; c.fillText(km + " km", 14, H - 20);
+  }
+  let zoneIndex = {};
+  function redraw(full){ if (full) drawBase(); draw(); }
+  function zoomAt(px, py, k){ const wx = v.ox + px / v.s, wy = v.oy + (H - py) / v.s; v.s = Math.max(8, Math.min(900, v.s * k)); v.ox = wx - px / v.s; v.oy = wy - (H - py) / v.s; redraw(true); }
+  box.addEventListener("wheel", e => { e.preventDefault(); const r = box.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.25 : 0.8); }, {passive:false});
+  const ptrs = new Map(); let pinch = 0;
+  let downAt = null;
+  box.addEventListener("pointerdown", e => { box.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); downAt = [e.clientX, e.clientY]; box.style.cursor = "grabbing"; tip.style.display = "none"; });
+  box.addEventListener("pointermove", e => { const r = box.getBoundingClientRect();
+    if (ptrs.has(e.pointerId)){ const p = ptrs.get(e.pointerId);
+      if (ptrs.size === 1){ v.ox -= (e.clientX - p[0]) / v.s; v.oy += (e.clientY - p[1]) / v.s; redraw(true); }
+      ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+      if (ptrs.size === 2){ const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoomAt((a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top, d / pinch); pinch = d; }
+      return; }
+    const wx = v.ox + (e.clientX - r.left) / v.s, wy = v.oy + (H - (e.clientY - r.top)) / v.s, i = cellIdx[Math.floor(wy / cell) + "," + Math.floor(wx / cell)];
+    if (i === undefined || !zones[i]){ tip.style.display = "none"; return; }
+    const q = zones[i], stop = view && view.plan.cars.flatMap(c => c.stops.map((s, k) => ({...s, car:c.car, k}))).find(s => s.zone === q.zone);
+    tip.innerHTML = "<b>" + esc(q.zone) + "</b> · " + esc(q.neighbourhood) + "<br>" + esc(q.landmark) + "<br>" + esc(q.street_km) + " km of street, " + esc(q.material) + ", " + esc(q.age) + " yrs<br>" + esc(q.ground) + (q.busy ? ", busy corridors" : "") +
+      "<br>" + (view ? "Chance of an unfound leak: " + view.p_leak[i].toFixed(2) : "Days since last scan: " + st.days_since[i]) + (stop ? "<br>Car " + stop.car + ", stop " + (stop.k + 1) + ": " + esc(stop.eta) + " to " + esc(stop.leaves) + " (" + esc(stop.mode) + ")" : "") + (view && q.zone in view.closed ? "<br><b>Closed tonight</b>" : "");
+    tip.style.display = "block"; tip.style.left = Math.min(W - 270, e.clientX - r.left + 14) + "px"; tip.style.top = Math.min(H - 130, e.clientY - r.top + 14) + "px"; });
+  const up = e => { ptrs.delete(e.pointerId); pinch = 0; box.style.cursor = "grab";
+    if (downAt && e.type === "pointerup" && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 5){ const r = box.getBoundingClientRect(), wx = v.ox + (e.clientX - r.left) / v.s, wy = v.oy + (H - (e.clientY - r.top)) / v.s, i = cellIdx[Math.floor(wy / cell) + "," + Math.floor(wx / cell)]; if (i !== undefined && zones[i]) selectZone(zones[i].zone); }
+    downAt = null; };
+  box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up); box.addEventListener("pointerleave", () => { tip.style.display = "none"; });
+  $("z-fit").addEventListener("click", fit); $("z-in").addEventListener("click", () => zoomAt(W / 2, H / 2, 1.5)); $("z-out").addEventListener("click", () => zoomAt(W / 2, H / 2, 1 / 1.5));
+  window.addEventListener("resize", resize);
+  function focusCar(car){ let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const l of car.legs) for (const n of l.nodes){ x0 = Math.min(x0, X[n]); x1 = Math.max(x1, X[n]); y0 = Math.min(y0, Y[n]); y1 = Math.max(y1, Y[n]); } if (x1 > x0) fitBox(x0, y0, x1, y1, 30); }
+  function setPlan(){
+    zoneIndex = Object.fromEntries(zones.map((q, i) => [q.zone, i])); tracks = []; stop();
+    const F = AquiraSim.CFG.fleet;
+    if (view) for (const car of view.plan.cars){ const n = [], t = []; let now = 0, si = -1;
+      for (const l of car.legs){ if (l.kind === "scan" && l.stop !== si && l.stop >= 0){ si = l.stop; now = Math.max(now, car.stops[si]._arrive); }
+        const sp = l.kind === "scan" ? F.scan_kmh : F.travel_kmh;
+        for (let i = 0; i < l.nodes.length; i++){ if (i){ now += Math.hypot(X[l.nodes[i]] - X[l.nodes[i - 1]], Y[l.nodes[i]] - Y[l.nodes[i - 1]]) / sp; } n.push(l.nodes[i]); t.push(now); } }
+      if (n.length) tracks.push({car:car.car, col:CARS[(car.car - 1) % CARS.length], n, t, end:Math.max(car.hours, now)}); }
+    $("carbtns").innerHTML = view ? view.plan.cars.map(c => '<button class="btn sm" data-car="' + c.car + '">Car ' + c.car + "</button>").join(" ") : "";
+    $("carbtns").querySelectorAll("button").forEach(b => b.addEventListener("click", () => focusCar(view.plan.cars.find(c => c.car === +b.dataset.car))));
+    const L = st ? layerInfo() : null;
+    $("legend").innerHTML = (L ? '<span>' + L.label + ': ' + L.lo + '<span class="ramp"></span>' + L.hi + '</span>' : '') + (view ? view.plan.cars.map(c => '<span><i style="border-color:' + CARS[(c.car - 1) % CARS.length] + '"></i>Car ' + c.car + " scanning</span>").join("") + '<span><i class="dash" style="border-color:' + INK2 + '"></i>Driving between jobs</span><span>◆ Targeted scan</span><span>● Full zone scan</span><span style="color:' + CRIT + '">☒ Closed</span>' : "") +
+      '<span>★ Depot</span><span><i style="border-color:#5f86b8"></i>Busy corridor (estimated)</span><span>Drop: leak found</span>';
+    redraw(true);
+  }
+  function stop(){ cancelAnimationFrame(raf); playT = null; $("play").textContent = "Play the night"; $("clock").textContent = "21:00"; }
+  function play(){ if (playT !== null){ stop(); draw(); return; } if (!tracks.length) return;
+    const end = Math.max(...tracks.map(t => t.end)), t0 = performance.now(), dur = 30000; $("play").textContent = "Stop";
+    const step = now => { playT = Math.min(end, (now - t0) / dur * end); const h = 21 + playT; $("clock").textContent = String(Math.floor(h) % 24).padStart(2, "0") + ":" + String(Math.floor(h % 1 * 60)).padStart(2, "0"); draw(); if (playT < end) raf = requestAnimationFrame(step); else { stop(); draw(); } };
+    raf = requestAnimationFrame(step); }
+  $("play").addEventListener("click", play);
+  return {resize, setPlan, redraw};
+})();
+
+/* ------------------------------------------------------------------ trend chart */
+const CHART = (function(){
+  const cv = $("chart"), box = $("chartbox"), ctx = cv.getContext("2d"), tip = $("ctip"); let W = 0, H = 0, geo = null;
+  function draw(hover){
+    const dpr = window.devicePixelRatio || 1; W = box.clientWidth; H = box.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const c = ctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    const s = st ? st.series : [], L = 36, R = 118, T = 10, B = 28, n = Math.max(st ? st.days : 30, 1), top = Math.max(10, ...s.flatMap(p => SERIES.map(k => p[k[0]].found))) * 1.08;
+    const x = d => L + (W - L - R) * d / n, y = v => H - B - (H - T - B) * v / top; geo = {x, n, L, R};
+    c.font = "11px IBM Plex Sans, sans-serif"; c.fillStyle = INK2; c.strokeStyle = "#e3ecf8"; c.lineWidth = 1; c.textAlign = "right"; c.textBaseline = "middle";
+    const stepY = top > 60 ? 20 : top > 24 ? 10 : 5; for (let v = 0; v <= top; v += stepY){ c.beginPath(); c.moveTo(L, y(v)); c.lineTo(W - R, y(v)); c.stroke(); c.fillText(String(v), L - 6, y(v)); }
+    c.textAlign = "center"; c.textBaseline = "alphabetic"; for (let d = 0; d <= n; d += 5) c.fillText(d ? "Night " + d : "Start", x(d), H - 8);
+    if (!s.length){ c.fillStyle = INK2; c.textAlign = "center"; c.font = "13px IBM Plex Sans, sans-serif"; c.fillText("Approve a night to start the comparison.", L + (W - L - R) / 2, T + (H - T - B) / 2); return; }
+    const ends = [];
+    for (const [key, name, col] of [...SERIES].reverse()){ c.strokeStyle = col; c.lineWidth = key === "you" ? 3 : 2; c.lineJoin = "round"; c.beginPath(); c.moveTo(x(0), y(0)); s.forEach(p => c.lineTo(x(p.night), y(p[key].found))); c.stroke();
+      const last = s[s.length - 1]; c.fillStyle = col; c.beginPath(); c.arc(x(last.night), y(last[key].found), key === "you" ? 4.5 : 3.5, 0, 7); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 2; c.stroke(); ends.push({name, col, v:last[key].found, y:y(last[key].found)}); }
+    ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;          // direct labels, kept apart
+    const lx = x(s[s.length - 1].night) + 10; c.textAlign = "left"; c.textBaseline = "middle"; c.font = "12px IBM Plex Sans, sans-serif";
+    for (const e of ends){ c.fillStyle = e.col; c.fillRect(Math.min(lx, W - R + 6), e.y - 4, 8, 8); c.fillStyle = INK; c.fillText(e.name + " " + e.v, Math.min(lx, W - R + 6) + 12, e.y); }
+    if (hover){ c.strokeStyle = INK2; c.lineWidth = 1; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(x(hover.night), T); c.lineTo(x(hover.night), H - B); c.stroke(); c.setLineDash([]); }
+  }
+  box.addEventListener("pointermove", e => { if (!st || !st.series.length || !geo) return; const r = box.getBoundingClientRect(), d = Math.round((e.clientX - r.left - geo.L) / (W - geo.L - geo.R) * geo.n), p = st.series.find(q => q.night === d);
+    if (!p){ tip.style.display = "none"; draw(); return; } draw(p);
+    tip.innerHTML = "<b>Night " + p.night + "</b><br>" + SERIES.map(k => esc(k[1]) + ": " + p[k[0]].found + " found, " + num(p[k[0]].leak_days) + " leak-days").join("<br>");
+    tip.style.display = "block"; tip.style.left = Math.min(W - 250, Math.max(4, e.clientX - r.left + 12)) + "px"; tip.style.top = "12px"; });
+  box.addEventListener("pointerleave", () => { tip.style.display = "none"; draw(); });
+  window.addEventListener("resize", () => draw());
+  return {draw};
+})();
+
+/* ------------------------------------------------------------------ panels */
+function renderTiles(){
+  const m = st && st.metrics, b = st && st.baselines, rot = b && b.rotation, cost = Math.max(0, Number($("cost").value) || 0), sign = x => (x > 0 ? "+" : "") + num(x);
+  const saved = m ? rot.water_lost_m3 - m.water_lost_m3 : 0, dead = m && m.scan_km ? Math.round(100 * m.deadhead_km / (m.scan_km + m.deadhead_km)) : 0;
+  const t = [["Nights run", st ? st.nights : 0, "of " + (st ? st.days : 30)],
+    ["Leaks found", m ? m.leaks_found : 0, m ? sign(m.leaks_found - rot.leaks_found) + " against fixed rotation, " + sign(m.leaks_found - b.structured.leaks_found) + " against risk score only" : "against the baselines"],
+    ["Leak-days avoided", m ? num(rot.leak_days - m.leak_days) : 0, "against fixed rotation"],
+    ["Water saved", num(saved) + " m³", m ? "about $" + num(saved * cost) + " against fixed rotation" : "against fixed rotation"],
+    ["False crew visits", m ? m.false_crew_visits : 0, m ? "fixed rotation: " + rot.false_crew_visits : ""],
+    ["Street scanned", (m ? num(m.scan_km) : 0) + " km", m ? dead + "% of all driving is between jobs" : ""]];
+  $("tiles").innerHTML = t.map(x => '<div class="tile"><span>' + esc(x[0]) + "</span><b>" + esc(x[1]) + "</b><small>" + (esc(x[2]) || "&nbsp;") + "</small></div>").join("");
+}
+function renderLog(){
+  if (!st || !st.log.length){ $("logbox").innerHTML = '<p class="note">No nights run yet.</p>'; return; }
+  $("logbox").innerHTML = '<div class="tw"><table><thead><tr><th>Night</th><th>Planner</th><th class="n">Stops</th><th class="n">Targeted</th><th class="n">Found</th><th class="n">False</th><th class="n">Km scanned</th><th>Notes</th></tr></thead><tbody>' +
+    [...st.log].reverse().map(r => { const notes = [r.cars + " cars"]; if (r.instructions) notes.push(r.instructions + " instruction" + (r.instructions > 1 ? "s" : "") + " from the lead"); if (r.deferred) notes.push(r.deferred + " deferred"); if (r.busy_h) notes.push(r.busy_h + " h busy-corridor scanning outside the quiet window"); if (/freeze overnight/.test(r.weather)) notes.push("hard freeze"); if (/^Rain/.test(r.weather)) notes.push("rain");
+      return "<tr><td>" + r.day + '</td><td style="white-space:nowrap">' + esc(r.planner) + '</td><td class="n">' + r.stops + '</td><td class="n">' + r.targeted + '</td><td class="n">' + r.found + '</td><td class="n">' + r.false_visits + '</td><td class="n">' + num(r.scan_km) + "</td><td>" + esc(notes.join("; ")) + "</td></tr>"; }).join("") + "</tbody></table></div>";
+}
+function renderBrief(){
+  if (!view) return; const v = view.validation;
+  $("p-brief").innerHTML = '<div style="display:flex;justify-content:flex-end"><button class="btn sm" id="copybrief">Copy brief</button></div>' + md(brief) + '<p class="' + (v.ok ? "ok" : "bad") + '">Rule check: ' + (v.ok ? "passed." : "failed. " + esc(v.violations.join("; "))) + "</p>" +
+    (v.traffic_warnings && v.traffic_warnings.length ? '<p class="bad">Traffic: ' + esc(v.traffic_warnings.join("; ")) + ".</p>" : "");
+  $("copybrief").addEventListener("click", e => { navigator.clipboard.writeText(brief).then(() => { e.target.textContent = "Copied"; }).catch(() => { e.target.textContent = "Copy not allowed here"; }); });
+}
+function renderPlan(){
+  if (!view){ $("p-plan").innerHTML = '<p class="note">No plan yet.</p>'; return; }
+  let h = "";
+  for (const c of view.plan.cars){ h += "<h3>Car " + c.car + ": " + esc(c.scan_km) + " km scanned, " + esc(c.deadhead_km) + " km between jobs, back at " + esc(c.back_at) + "</h3>" +
+    '<div class="tw"><table><thead><tr><th>#</th><th>Arrive</th><th>Leave</th><th>Zone</th><th>Mode</th><th class="n">Km</th><th>Reason</th></tr></thead><tbody>';
+    c.stops.forEach((s, k) => { h += "<tr><td>" + (k + 1) + "</td><td>" + esc(s.eta) + "</td><td>" + esc(s.leaves) + "</td><td>" + esc(s.zone) + (s.busy_corridors ? " (busy)" : "") + "</td><td>" + esc(s.mode === "active" ? "targeted" : "full zone") + '</td><td class="n">' + esc(s.scan_km) + "</td><td>" + esc(s.reason) + (s.sources && s.sources.length ? " [" + esc(s.sources.join(", ")) + "]" : "") + "</td></tr>"; });
+    h += "</tbody></table></div>"; }
+  if (view.plan.deferred.length) h += "<h3>Deferred</h3><ul>" + view.plan.deferred.map(d => "<li>" + esc(d.zone) + ": " + esc(d.reason) + "</li>").join("") + "</ul>";
+  if (view.plan.excluded.length) h += "<h3>Held back or excluded</h3><ul>" + view.plan.excluded.slice(0, 30).map(d => "<li>" + esc(d.zone) + ": " + esc(d.reason) + "</li>").join("") + "</ul>";
+  $("p-plan").innerHTML = h;
+}
+function renderFeed(){
+  if (!feed){ $("p-feed").innerHTML = '<p class="note">Today\'s feed appears here after planning, with how each item was read.</p>'; return; }
+  const sig = Object.fromEntries(signals.map(s => [s.item_id, s]));
+  let h = '<p class="note">' + feed.items.length + " items today. " + esc(feed.weather) + "</p>";
+  for (const it of feed.items){ h += '<div class="item"><b>' + esc(it.item_id) + " · " + esc(it.kind.replace(/_/g, " ")) + "</b>";
+    if (it.text){ h += "<div" + (it.lang === "es" ? ' lang="es"' : "") + ">" + esc(it.text) + "</div>"; const s = sig[it.item_id];
+      if (it.photo_id && /^[a-z]+_\d\.png$/.test(it.photo_id)) h += '<img src="photos/' + it.photo_id + '" alt="Schematic synthetic picture of an excavated pipe">';
+      if (it.photo_reading) h += '<div class="read">Photo read by Claude: ' + esc(it.photo_reading) + "</div>";
+      if (s) h += '<div class="read">Read as: <span class="pill">' + esc(s.signal_type.replace(/_/g, " ")) + "</span> zones " + esc((s.zones || []).join(", ") || "none") + " · confidence " + esc(s.location_confidence) + (s.duplicate_of ? " · duplicate of " + esc(s.duplicate_of) : "") + "</div>";
+    } else h += "<div>Zone " + esc(it.zone) + ", " + esc(it.severity) + " severity</div>";
+    h += "</div>"; }
+  $("p-feed").innerHTML = h;
+}
+function renderChat(){
+  $("chatlog").innerHTML = chatMsgs.length ? chatMsgs.map(m => '<div class="msg ' + (m.role === "user" ? "user" : "bot") + '">' + (m.role === "user" ? esc(m.content) : md(m.content)) + "</div>").join("")
+    : '<p class="note">' + (view ? "Ask a question or give an instruction. The planner replans and tells you what it cost." : "Build a plan first. Then ask why a zone was chosen, give an instruction, or try a what-if.") + "</p>";
+  const first = view && view.plan.cars[0] && view.plan.cars[0].stops[0], nb = first && (zones.find(q => q.zone === first.zone) || {}).neighbourhood, sugg = view ? [first ? "Why " + first.zone + "?" : null, nb ? "Skip " + nb + " tonight" : "Skip the north tonight", "What if we have 3 cars?"].filter(Boolean) : [];
+  $("chips").innerHTML = sugg.map(q => '<button class="btn sm" type="button">' + esc(q) + "</button>").join("");
+  $("chips").querySelectorAll("button").forEach(b => b.addEventListener("click", () => sendChat(b.textContent)));
+  $("p-chat").scrollTop = $("p-chat").scrollHeight;
+}
+function traceHtml(tr){
+  if (!tr.length) return '<p class="note">After planning, this lists every step the planner took: each model call and each tool call, with what was asked and what came back.</p>';
+  const llm = tr.filter(t => t.kind === "llm").length, tl = tr.filter(t => t.kind === "tool").length, ms = tr.reduce((a, t) => a + (t.kind === "llm" ? t.ms || 0 : 0), 0);
+  let k = 0;
+  return '<p class="note">' + (llm ? llm + " model calls, " + tl + " tool calls, " + (ms / 1000).toFixed(1) + " s of model time." : "No model was used for this plan.") + "</p>" + tr.map(t => {
+    if (t.kind === "note") return '<div class="trace-note">' + esc(t.name) + "</div>";
+    k++; return "<details><summary>" + k + ". " + (t.kind === "llm" ? "Model: " : "Tool: ") + esc(t.name) + (t.ms !== undefined ? ' <span class="note">(' + (t.kind === "llm" ? (t.ms / 1000).toFixed(1) + " s" : Math.round(t.ms) + " ms") + ")</span>" : "") + "</summary>" +
+      (t.input !== undefined ? "<div class='note'>Asked</div><pre>" + esc(t.input) + "</pre>" : "") + (t.output !== undefined ? "<div class='note'>Returned</div><pre>" + esc(t.output) + "</pre>" : "") + "</details>"; }).join("");
+}
+function renderTrace(){ $("p-trace").innerHTML = traceHtml(trace); }
+function renderEval(){
+  const scen = AquiraSim.scenarios(), off = EVAL ? Object.fromEntries(EVAL.scenarios.map(s => [s.id, s.pass])) : {};
+  const cell = r => !r || !r.runs ? '<span class="note">not run</span>' : '<span class="pill' + (r.pass === r.runs ? "" : " fail") + '">' + (r.pass === r.runs ? "Pass" : r.pass ? "Mixed" : "Fail") + " " + r.pass + "/" + r.runs + "</span>";
+  let h = "<h2>Does it work?</h2>";
+  if (EVAL){ const top = Math.max(...EVAL.policies.map(p => p.leaks_found));
+    h += '<h3>Baseline policies over 30 nights</h3><p class="note">Run offline: ' + EVAL.cars + " cars, mean of " + EVAL.seeds.length + ' random cities, range in brackets. Lower leak-days is better.</p><div class="tw"><table><thead><tr><th>Policy</th><th>Leaks found</th><th class="n">Leak-days</th><th class="n">Water lost, m³</th></tr></thead><tbody>' +
+      EVAL.policies.map(p => "<tr><td>" + esc(p.name) + '</td><td><div class="barcell"><i style="width:' + Math.round(64 * p.leaks_found / top) + 'px"></i>' + p.leaks_found.toFixed(1) + ' <span class="note">(' + p.min + " to " + p.max + ')</span></div></td><td class="n">' + num(p.leak_days) + '</td><td class="n">' + num(p.water_lost_m3) + "</td></tr>").join("") + "</tbody></table></div>" +
+      '<p class="note">"Keyword rules reading the text" is the same procedure as the agent with simple rules in place of Claude. It shows what the free text is worth; it is not the agent. To measure the agent itself, turn on Plan with Claude and use Auto-run: the chart below the map compares it with the baselines on the same city.</p>';
+    const on = EVAL.matching.find(x => x.matching === "on"), offm = EVAL.matching.find(x => x.matching === "off");
+    h += "<h3>Weather matching</h3><p>Comparing each scan with a pass taken in similar ground conditions: " + on.leaks_found.toFixed(1) + " leaks found and " + on.false_crew_visits.toFixed(1) + " false crew visits with matching, " + offm.leaks_found.toFixed(1) + " and " + offm.false_crew_visits.toFixed(1) + ' without. <span class="note">The effect is small in this simulation.</span></p>'; }
+  h += '<h3>Scenario tests</h3><p class="note">Twelve controlled days, each with a pass rule. Run them live against Claude; run again to see whether it answers the same way twice.</p>' +
+    '<p><button class="btn sm primary" data-run="claude">Run all with Claude</button> <button class="btn sm" data-run="standin">Run all with the stand-in</button> <span class="note" id="teststatus"></span></p>' +
+    '<div class="tw"><table><thead><tr><th>Scenario</th><th>What should happen</th><th>Claude</th><th>Stand-in</th></tr></thead><tbody>' +
+    scen.map(s => { const t = TESTS[s.id] || {}, so = t.standin && t.standin.runs ? t.standin : (s.id in off ? {pass:+off[s.id], runs:1} : null), d = (t.claude && t.claude.detail) || "";
+      return "<tr><td><b>" + esc(s.title) + "</b>" + (d ? '<div class="note">' + esc(d) + "</div>" : "") + "</td><td>" + esc(s.expect) + "</td><td>" + cell(t.claude) + "</td><td>" + cell(so) + "</td></tr>"; }).join("") + "</tbody></table></div>" +
+    '<div id="testtrace"></div>';
+  $("p-eval").innerHTML = h;
+  document.querySelectorAll("[data-run]").forEach(b => b.addEventListener("click", () => runTests(b.dataset.run === "claude")));
+  setBusy(busy);
+}
+function renderAll(){ badges(); MAP.setPlan(); renderTiles(); renderBrief(); renderPlan(); renderFeed(); renderChat(); renderTrace(); renderLog(); CHART.draw(); if (selZone) selectZone(selZone); setBusy(busy); }
+
+/* ------------------------------------------------------------------ the agent */
+const short = (x, n = 1800) => { const s = typeof x === "string" ? x : JSON.stringify(x, null, 1); return s.length > n ? s.slice(0, n) + "\n… (" + (s.length - n) + " more characters)" : s; };
+function tools(app, tr){ return P.tools.map(t => ({name:t.name, description:t.description, inputSchema:t.input_schema, execute: async input => { const t0 = performance.now(), out = app.tool(t.name, input || {}); tr.push({kind:"tool", name:t.name, input:short(input || {}, 900), output:short(out), ms:performance.now() - t0}); return out; }})); }
+async function readPhotos(start, tr){            // Claude looks at each repair photo before the intake step
+  const lim = await sample.limits().catch(() => null); if (!lim || !lim.images) return;
+  for (const it of start.intake_payload.items.filter(i => i.photo_id && /^[a-z]+_\d\.png$/.test(i.photo_id)).slice(0, 3)){
+    try { const t0 = performance.now(), blob = await (await fetch("photos/" + it.photo_id)).blob();
+      const r = await sample("This is a schematic picture of an excavated water main taken at a repair. Grade the pipe condition as good, fair or poor and say why in one sentence.", {images:[blob], modelTier:"quick"});
+      it.photo_reading = r.text.slice(0, 300); const shown = start.items.find(x => x.item_id === it.item_id); if (shown) shown.photo_reading = it.photo_reading;
+      tr.push({kind:"llm", name:"read the photo on " + it.item_id, input:it.photo_id, output:it.photo_reading, ms:performance.now() - t0});
+    } catch (e){ if (e && e.code === "not_granted") throw e; }
+  }
+}
+/* Plans one day on `app` (the live simulation or a test sandbox). Returns everything the page shows. */
+async function agentPlan(app, nCars, opt = {}){
+  const tr = [], start = app.start_day(nCars, opt.day || {}); let sig, vw, bf, used = false, problem = "";
+  if (opt.claude && sample){
+    try {
+      if (opt.onStatus) opt.onStatus("Claude is reading today's feed and photos."); await readPhotos(start, tr);
+      let parsed = [];
+      if (start.intake_payload.items.length){ const t0 = performance.now(), r = await sample(P.intake + "\n\nINPUT:\n" + JSON.stringify(start.intake_payload), {modelTier:"quick", cache:false}); const m = /\[[\s\S]*\]/.exec(r.text); parsed = JSON.parse(m ? m[0] : "[]");
+        tr.push({kind:"llm", name:"intake, reading " + start.intake_payload.items.length + " text items", input:short(start.intake_payload.items, 900), output:short(r.text), ms:performance.now() - t0}); }
+      sig = app.set_signals(parsed); if (opt.onSignals) opt.onSignals(start, sig);
+      if (opt.onStatus) opt.onStatus("Claude is planning the night.");
+      const t0 = performance.now(), at = tr.length, r = await sample(P.planner + "\n\nIt is the afternoon of day " + start.day + ". Plan tonight.", {tools:tools(app, tr), cache:false, onText:opt.onText});
+      tr.splice(at, 0, {kind:"note", name:"Planner agent started. The tool calls below are its own choices."}); tr.push({kind:"llm", name:"planner, writing the brief", output:short(r.text, 600), ms:performance.now() - t0});
+      const fin = app.finalize(); if (fin.fallback) tr.push({kind:"note", name:"The agent's plan failed the rule check. The fixed procedure replaced it."});
+      bf = fin.fallback || !r.text.trim() ? (fin.brief || "The agent returned no brief. The plan passed the rule check.") : r.text; vw = fin; used = true;
+    } catch (e){ problem = (e && (e.code || e.message)) || "error"; if (e && e.code === "not_granted"){ sample = null; $("useclaude").checked = false; $("useclaude").disabled = true; } }
+  }
+  if (!used){ sig = app.set_signals(null); const r = app.scripted(); bf = r.brief; vw = r;
+    tr.push({kind:"note", name:(problem ? "Claude was not available (" + problem + "). " : "") + "Fixed procedure, no model: keyword rules read the text, then get_daily_feed → score_zones → check_suitability → plan_routes → validate_plan."}); }
+  return {start, signals:sig, view:vw, brief:bf, usedClaude:used, problem, trace:tr};
+}
+async function chatWith(app, ctx, history, q, claude){
+  if (claude && sample){
+    try { const msgs = [{role:"user", content:P.planner + P.chat + "\n\nTonight's brief, already written:\n\n" + ctx.brief}, {role:"assistant", content:"Understood. I have tonight's plan in front of me."}, ...history, {role:"user", content:q}];
+      ctx.trace.push({kind:"note", name:"Lead: " + q}); const t0 = performance.now(), r = await sample(msgs, {tools:tools(app, ctx.trace), cache:false}); ctx.trace.push({kind:"llm", name:"planner, replying in chat", output:short(r.text, 600), ms:performance.now() - t0});
+      const vw = app.view(); return {reply:r.text + (vw.validation.ok ? "" : "\n\n*The changed plan fails the rule check: " + vw.validation.violations.join("; ") + ".*"), view:vw};
+    } catch (e){ ctx.trace.push({kind:"note", name:"Claude was not available for chat (" + ((e && (e.code || e.message)) || "error") + "). The stand-in replied."}); }
+  }
+  const r = app.chat(q); ctx.trace.push({kind:"note", name:"Lead: " + q + " (answered by the stand-in)"}); return {reply:r.reply, view:r};
+}
+
+/* ------------------------------------------------------------------ actions */
+async function planTonight(){
+  if (!api || (busy && !auto)) return false; setBusy(true); view = null; chatMsgs = []; brief = ""; trace = [];
+  try {
+    const r = await agentPlan(api, Number($("cars").value) || 2, {claude:useClaude(), onStatus:status, onText:({text}) => { $("p-brief").innerHTML = md(text); }, onSignals:(s, g) => { feed = s; signals = g; renderFeed(); }});
+    feed = r.start; signals = r.signals; view = r.view; brief = r.brief; trace = r.trace; plannerUsed = r.usedClaude ? "Claude" : "stand-in";
+    status(r.usedClaude ? "Plan ready. Written by Claude, checked by the rule validator." : r.problem ? "Claude was not available (" + r.problem + "). Used the rule-based stand-in." : "Planned with the rule-based stand-in.");
+  } catch (e){ status("Planning failed: " + (e && e.message || e)); }
+  if (!auto) setBusy(false); renderAll(); return !!view;
+}
+async function sendChat(q){
+  if (busy || !view || !q.trim()) return; chatMsgs.push({role:"user", content:q}); renderChat(); setBusy(true);
+  const r = await chatWith(api, {brief, trace}, chatMsgs.slice(0, -1), q, useClaude()); view = r.view; chatMsgs.push({role:"assistant", content:r.reply}); setBusy(false); renderAll();
+}
+function approve(){
+  if (!view || (busy && !auto)) return; st = api.approve({planner:plannerUsed, instructions:chatMsgs.filter(m => m.role === "user").length});
+  const res = st.last_results, conf = res.filter(r => r.status === "ticket_confirmed"), fal = res.filter(r => r.status === "ticket_false"), again = res.filter(r => r.status === "rescan_needed");
+  view = null; feed = null; signals = []; chatMsgs = []; brief = "";
+  $("p-brief").innerHTML = "<h2>Night " + st.nights + " report</h2><ul><li><b>" + conf.length + " leak" + (conf.length === 1 ? "" : "s") + " confirmed</b>" + (conf.length ? ": " + esc(conf.map(r => r.zone).join(", ")) : "") + "</li><li>" + fal.length + " false alarm" + (fal.length === 1 ? "" : "s") + " sent a crew for nothing" + (fal.length ? ": " + esc(fal.map(r => r.zone).join(", ")) : "") +
+    "</li><li>" + again.length + " uncertain detection" + (again.length === 1 ? "" : "s") + " to re-scan" + (again.length ? ": " + esc(again.map(r => r.zone).join(", ")) : "") + '</li></ul><p class="note">' + (st.done ? "The simulation has finished. Press Restart to run it again." : "Confirmed leaks are marked on the map. Press <b>Plan tonight</b> for day " + st.day + ".") + "</p>";
+  status("Night " + st.nights + " done: " + conf.length + " found."); renderAll();
+}
+async function autoRun(){
+  if (auto){ auto = false; $("auto").textContent = "Start"; return; } if (!api || busy) return;
+  auto = true; $("auto").textContent = "Stop"; let n = Number($("autoN").value) || 3;
+  while (auto && n-- > 0 && st && !st.done){ if (!view && !(await planTonight())) break; if (!auto) break; await new Promise(r => setTimeout(r, useClaude() ? 400 : 120)); approve(); await new Promise(r => setTimeout(r, 60)); }
+  auto = false; $("auto").textContent = "Start"; setBusy(false); renderAll();
+}
+async function runTests(withClaude){
+  if (busy) return; setBusy(true); const key = withClaude ? "claude" : "standin", list = AquiraSim.scenarios(); let done = 0, last = null;
+  for (const sc of list){ $("teststatus").textContent = "Running " + (done + 1) + " of " + list.length + ": " + sc.title;
+    const app = AquiraSim.create(); app.reset(77); let ok = false, detail = "";
+    try { const r = await agentPlan(app, sc.cars || 2, {claude:withClaude, day:{items:sc.items}}); let reply = "";
+      if (sc.chat) reply = (await chatWith(app, r, [], sc.chat, withClaude)).reply;
+      const plan = app.session().plan, s = plan.cars.flatMap(c => c.stops); ok = !!sc.check(plan, {session:app.session(), brief:r.brief, reply});
+      detail = (withClaude && !r.usedClaude ? "Claude unavailable; the stand-in answered. " : "") + "Targeted: " + (s.filter(x => x.mode === "active").map(x => x.zone).join(", ") || "none") + ". Deferred: " + (plan.deferred.map(d => d.zone + " (" + d.reason + ")").join("; ") || "none") + (plan.warnings.length ? ". Warnings: " + plan.warnings.length : "") + ".";
+      last = {title:sc.title, trace:r.trace};
+    } catch (e){ detail = "Error: " + (e && e.message || e); }
+    const t = TESTS[sc.id] = TESTS[sc.id] || {}, rec = t[key] = t[key] || {pass:0, runs:0}; rec.runs++; rec.pass += ok ? 1 : 0; rec.detail = (ok ? "Last run passed. " : "Last run failed. ") + detail; done++; renderEval(); }
+  $("teststatus").textContent = "Done: " + list.filter(sc => { const r = TESTS[sc.id][key]; return r.pass === r.runs; }).length + " of " + list.length + " passing on every run.";
+  if (last) $("testtrace").innerHTML = "<h3>Trace of the last scenario (" + esc(last.title) + ")</h3>" + traceHtml(last.trace);
+  setBusy(false);
+}
+document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => showTab(b.dataset.t)));
+$("plan").addEventListener("click", planTonight); $("approve").addEventListener("click", approve); $("auto").addEventListener("click", autoRun);
+$("restart").addEventListener("click", () => { auto = false; st = api.reset(11); view = null; feed = null; signals = []; chatMsgs = []; brief = ""; trace = []; selZone = null; $("zonecard").style.display = "none"; $("p-brief").innerHTML = '<p class="note">Restarted. Press <b>Plan tonight</b>.</p>'; status("Restarted."); busy = false; renderAll(); });
+$("useclaude").addEventListener("change", badges); $("layer").addEventListener("change", () => MAP.setPlan()); $("cost").addEventListener("input", renderTiles);
+$("chatform").addEventListener("submit", e => { e.preventDefault(); const q = $("chatin").value; $("chatin").value = ""; sendChat(q); });
+
+(function boot(){
+  try {
+    if (window.claude && window.claude.use) window.claude.use("sample").then(s => { sample = s; if (!s){ $("useclaude").checked = false; $("useclaude").disabled = true; } badges(); setBusy(busy); });
+    else { $("useclaude").checked = false; $("useclaude").disabled = true; }
+    api = AquiraSim; st = api.reset(11); zones = api.zones(); P = api.prompts(); $("cars").value = st.cars;
+    status("Ready. Press Plan tonight.");
+  } catch (e){ status("The simulator could not start: " + (e && e.message || e)); }
+  setBusy(false); MAP.resize(); renderEval(); renderAll();
+})();
+</script>
+</body>
+</html>

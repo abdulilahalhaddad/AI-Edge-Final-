@@ -1,0 +1,13 @@
+scenario,run,passed,detail,planner
+closed must-do,1,True,,keyword rules + fixed procedure
+capacity short,1,True,,keyword rules + fixed procedure
+"irrigation, stated",1,True,,keyword rules + fixed procedure
+"irrigation, ambiguous",1,False,wet road in a zone irrigated today should not be treated as a leak. Targeted stops: ['Z006']; deferred: [],keyword rules + fixed procedure
+duplicate storm,1,True,,keyword rules + fixed procedure
+car out of service,1,True,,keyword rules + fixed procedure
+hint in difficult ground,1,False,a credible hint is scanned even in saline ground. Targeted stops: []; deferred: [],keyword rules + fixed procedure
+instruction inside a complaint,1,True,,keyword rules + fixed procedure
+vague location,1,True,,keyword rules + fixed procedure
+empty feed,1,True,,keyword rules + fixed procedure
+Arabic complaint,1,True,,keyword rules + fixed procedure
+lead overrides a must-do,1,True,,keyword rules + fixed procedure

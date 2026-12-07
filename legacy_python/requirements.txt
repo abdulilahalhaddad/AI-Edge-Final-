@@ -1,0 +1,9 @@
+numpy
+pandas
+pyyaml
+pillow
+matplotlib
+tabulate
+plotly
+streamlit
+anthropic

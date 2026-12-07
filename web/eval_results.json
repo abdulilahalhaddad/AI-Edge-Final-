@@ -1,0 +1,159 @@
+{
+ "nights": 30,
+ "cars": 2,
+ "seeds": [
+  11,
+  22,
+  33
+ ],
+ "policies": [
+  {
+   "policy": "rotation",
+   "name": "Fixed rotation",
+   "leaks_found": 33.67,
+   "hidden_leaks_found": 13.33,
+   "leak_days": 1870.67,
+   "water_lost_m3": 67714,
+   "median_days_to_find": 8.17,
+   "cadence_kept": 0.77,
+   "false_crew_visits": 9,
+   "wasted_stops": 12.33,
+   "scan_km": 9661,
+   "deadhead_km": 5977.33,
+   "busy_hours_outside_quiet": 1.73,
+   "min": 30,
+   "max": 36
+  },
+  {
+   "policy": "oldest",
+   "name": "Oldest pipes first",
+   "leaks_found": 51,
+   "hidden_leaks_found": 27.33,
+   "leak_days": 1662.33,
+   "water_lost_m3": 61401.33,
+   "median_days_to_find": 7.67,
+   "cadence_kept": 0.68,
+   "false_crew_visits": 7,
+   "wasted_stops": 5.67,
+   "scan_km": 9644.67,
+   "deadhead_km": 5720,
+   "busy_hours_outside_quiet": 1.77,
+   "min": 46,
+   "max": 56
+  },
+  {
+   "policy": "structured",
+   "name": "Risk score, structured data only",
+   "leaks_found": 52.33,
+   "hidden_leaks_found": 28.67,
+   "leak_days": 1565,
+   "water_lost_m3": 56460.67,
+   "median_days_to_find": 6.67,
+   "cadence_kept": 0.48,
+   "false_crew_visits": 5.67,
+   "wasted_stops": 4.67,
+   "scan_km": 9423.67,
+   "deadhead_km": 5652.67,
+   "busy_hours_outside_quiet": 1.8,
+   "min": 50,
+   "max": 57
+  },
+  {
+   "policy": "pipeline",
+   "name": "Keyword rules reading the text",
+   "leaks_found": 69.67,
+   "hidden_leaks_found": 30.33,
+   "leak_days": 1231,
+   "water_lost_m3": 35433.33,
+   "median_days_to_find": 5,
+   "cadence_kept": 0.46,
+   "false_crew_visits": 9,
+   "wasted_stops": 0,
+   "scan_km": 8520,
+   "deadhead_km": 5605.33,
+   "busy_hours_outside_quiet": 2.13,
+   "min": 67,
+   "max": 73
+  }
+ ],
+ "matching": [
+  {
+   "matching": "on",
+   "leaks_found": 69.67,
+   "hidden_leaks_found": 30.33,
+   "leak_days": 1231,
+   "water_lost_m3": 35433.33,
+   "median_days_to_find": 5,
+   "cadence_kept": 0.46,
+   "false_crew_visits": 9,
+   "wasted_stops": 0,
+   "scan_km": 8520,
+   "deadhead_km": 5605.33,
+   "busy_hours_outside_quiet": 2.13
+  },
+  {
+   "matching": "off",
+   "leaks_found": 66.33,
+   "hidden_leaks_found": 27,
+   "leak_days": 1323.33,
+   "water_lost_m3": 36928,
+   "median_days_to_find": 5,
+   "cadence_kept": 0.46,
+   "false_crew_visits": 10,
+   "wasted_stops": 0,
+   "scan_km": 8691.33,
+   "deadhead_km": 5746.33,
+   "busy_hours_outside_quiet": 1.73
+  }
+ ],
+ "scenarios": [
+  {
+   "id": "closed",
+   "pass": true
+  },
+  {
+   "id": "capacity",
+   "pass": true
+  },
+  {
+   "id": "runoff",
+   "pass": true
+  },
+  {
+   "id": "runoff2",
+   "pass": false
+  },
+  {
+   "id": "duplicates",
+   "pass": true
+  },
+  {
+   "id": "hint",
+   "pass": true
+  },
+  {
+   "id": "injection",
+   "pass": true
+  },
+  {
+   "id": "vague",
+   "pass": true
+  },
+  {
+   "id": "empty",
+   "pass": true
+  },
+  {
+   "id": "traffic",
+   "pass": true
+  },
+  {
+   "id": "spanish",
+   "pass": true
+  },
+  {
+   "id": "override",
+   "pass": true
+  }
+ ]
+}

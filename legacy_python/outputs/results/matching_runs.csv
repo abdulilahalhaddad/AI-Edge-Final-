@@ -1,0 +1,7 @@
+policy,seed,matching,leaks_found,hidden_leaks_found,leak_days,median_days_to_find,leaks_per_100km,flagged_answered_24h,cadence_kept,false_crew_visits,false_per_100km,wasted_stops,scan_km
+pipeline,11,on,60,27,1225,6.0,0.39,0.636,0.61,9,0.059,0,15376
+pipeline,11,off,53,21,1348,5.0,0.342,0.636,0.612,12,0.077,0,15510
+pipeline,22,on,60,29,1152,4.0,0.395,0.579,0.587,9,0.059,0,15198
+pipeline,22,off,58,25,1187,4.0,0.382,0.632,0.584,8,0.053,0,15202
+pipeline,33,on,58,23,1092,5.0,0.385,0.682,0.61,10,0.066,0,15062
+pipeline,33,off,58,23,980,4.0,0.384,0.682,0.608,8,0.053,0,15100

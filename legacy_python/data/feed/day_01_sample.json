@@ -1,0 +1,50 @@
+{
+ "day": 1,
+ "items": [
+  {
+   "item_id": "C-0101",
+   "kind": "complaint",
+   "text": "Clean water running along the kerb outside Al Khair Petrol Station. It does not stop at night.",
+   "lang": "en"
+  },
+  {
+   "item_id": "C-0102",
+   "kind": "complaint",
+   "text": "There is a steady stream of clean water coming up through the asphalt beside Al Muruj Mall, Petromin.",
+   "lang": "en"
+  },
+  {
+   "item_id": "C-0103",
+   "kind": "complaint",
+   "text": "Clean water running along the kerb outside Al Muruj Mall. It does not stop at night.",
+   "lang": "en"
+  },
+  {
+   "item_id": "C-0104",
+   "kind": "complaint",
+   "text": "Water on the pavement by Al Fajr Park again. It is from the garden watering in the morning.",
+   "lang": "en"
+  },
+  {
+   "item_id": "C-0105",
+   "kind": "complaint",
+   "text": "رشاشات الري عند محطة وقود الصفوة تغرق الشارع كل مساء.",
+   "lang": "ar"
+  },
+  {
+   "item_id": "W-0106",
+   "kind": "crew_note",
+   "text": "Fuel cards for next month are at the front desk.",
+   "lang": "en"
+  },
+  {
+   "item_id": "W-0107",
+   "kind": "crew_note",
+   "text": "Reminder: safety briefing on Thursday at the depot.",
+   "lang": "en"
+  }
+ ],
+ "weather": "No rain in the last three days.",
+ "scan_results": [],
+ "rescans_pending": []
+}
