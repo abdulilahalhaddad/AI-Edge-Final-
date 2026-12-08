@@ -7,169 +7,386 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
 <style>
-/* Layout idea: an operations console. Controls and results on top, Atlanta street map left, the agent's brief, chat and trace right, trend and log below. White and blue only. */
-:root{--paper:#ffffff;--wash:#f2f7fd;--line:#cfe0f5;--ink:#10233f;--ink2:#5a6b82;--blue:#257de0;--deep:#0e3d7e;--crit:#c8322f;
---display:"Sora","Segoe UI",system-ui,sans-serif;--body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;color-scheme:light}
+/* Design idea: the page keeps the hours of the work. By day it is a desk: white paper, a pale blue map of
+   Atlanta and the agent's brief set as a document. When the night is run the map turns deep navy, the one
+   floating panel that always holds the next step becomes a clock, and the cars trace the streets as points
+   of light. At dawn the page returns to paper with the report.
+   Hierarchy: 1 the map, 2 the step panel on it, 3 the brief, 4 one headline comparison under the map. */
+:root{
+  --paper:#ffffff;--wash:#f2f7fd;--line:#cfe0f5;--ink:#10233f;--ink2:#5a6b82;--blue:#257de0;--deep:#0e3d7e;--crit:#c8322f;
+  --blue-700:#1b66c0;--blue-100:#e1edfb;--line2:#9fc0e8;
+  --night:#081a36;--night2:#0d2850;--night-line:#2b4d82;--night-ink:#e6effb;--night-ink2:#a6bfe2;--night-blue:#8fcdff;
+  --display:"Sora","Segoe UI",system-ui,sans-serif;--body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  /* type scale */ --t-xs:13px;--t-sm:14px;--t-md:16px;--t-lg:18px;--t-xl:22px;--t-2xl:28px;--t-3xl:44px;--t-clock:68px;
+  /* spacing scale */ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;
+  --r-sm:8px;--r-md:12px;--float:0 6px 24px rgba(16,35,63,.16);
+  color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--body)}
-h1,h2,h3{font-family:var(--display);color:var(--deep);text-wrap:balance;margin:0}
-button,input,select{font:inherit}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.wrap{max-width:1480px;margin:0 auto;padding:20px 20px 48px;display:flex;flex-direction:column;gap:16px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:var(--t-md)/1.5 var(--body)}
+h1,h2,h3{font-family:var(--display);color:var(--deep);text-wrap:balance;margin:0;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:4px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:var(--s4);top:-60px;background:var(--deep);color:#fff;padding:var(--s2) var(--s4);border-radius:var(--r-sm);z-index:20}
+.skip:focus{top:var(--s2)}
+.note{color:var(--ink2)}
+.ok{color:var(--deep);font-weight:500}.bad{color:var(--crit);font-weight:600}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;flex:none}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:var(--r-sm);border:1px solid var(--line2);background:var(--paper);color:var(--deep);font-weight:500;cursor:pointer;line-height:1.25;transition:background-color .15s,border-color .15s,color .15s}
+.btn:hover:not(:disabled){background:var(--blue-100);border-color:var(--blue)}
+.btn:active:not(:disabled){background:var(--line)}
+.btn.primary{background:var(--blue-700);border-color:var(--blue-700);color:#fff;font-weight:600}
+.btn.primary:hover:not(:disabled){background:var(--deep);border-color:var(--deep)}
+.btn.lg{padding:13px 18px;font-size:var(--t-lg);width:100%}
+.btn.sm{padding:6px 11px;font-size:var(--t-sm)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+select,input[type=number],input[type=text]{padding:7px 9px;border:1px solid var(--line2);border-radius:var(--r-sm);background:var(--paper);color:var(--ink)}
+select:hover,input:hover{border-color:var(--blue)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue-700);margin:0}
+.badge{padding:4px 12px;border-radius:999px;background:var(--wash);border:1px solid var(--line);color:var(--deep);font-size:var(--t-sm);white-space:nowrap}
+.badge.warn{border-color:var(--crit);color:var(--crit);background:#fff}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:var(--t-xs);border:1px solid var(--line);background:var(--wash);color:var(--deep);white-space:nowrap}
+.pill.fail{border-color:var(--crit);color:var(--crit);background:#fff}
+
+/* first screen: masthead, stage (map + brief), headline result */
+.screen{height:max(100vh,780px);display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.mast{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2) var(--s5);padding:10px var(--s5);border-bottom:1px solid var(--line)}
+.brand{display:grid;grid-template-columns:auto 1fr;justify-items:start;align-items:center;gap:2px var(--s3)}
+.brand h1{font-size:var(--t-xl)}
+.brand p{margin:0;grid-column:1/-1;color:var(--ink2);font-size:var(--t-sm)}
+.session{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);font-size:var(--t-sm)}
+.session label{display:flex;align-items:center;gap:var(--s2);color:var(--ink)}
+.session .sep{width:1px;height:24px;background:var(--line)}
+
+.stage{display:grid;grid-template-columns:minmax(0,1fr) clamp(440px,34vw,640px);min-height:0}
+.mapwrap{position:relative;min-height:0;min-width:0;background:var(--paper);overflow:hidden}
+.mapbox{position:absolute;inset:0;touch-action:none;cursor:grab;background:#fff}
+.mapbox canvas{display:block;width:100%;height:100%}
+#tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line2);border-radius:var(--r-sm);padding:8px 10px;font-size:var(--t-xs);line-height:1.45;box-shadow:var(--float);max-width:260px;display:none;z-index:3}
+
+/* the step panel: the one place that always says what happens next */
+.dock{position:absolute;left:var(--s4);top:var(--s4);bottom:var(--s4);width:324px;display:flex;flex-direction:column;justify-content:space-between;gap:var(--s3);pointer-events:none;z-index:2}
+.rail{pointer-events:auto;flex:none;max-height:100%;overflow:auto;background:var(--paper);border:1px solid var(--line2);border-radius:var(--r-md);box-shadow:var(--float);padding:var(--s4);display:flex;flex-direction:column;gap:var(--s3);transition:background-color .5s,border-color .5s,color .5s}
+.steps{list-style:none;margin:0;padding:0;display:flex;justify-content:space-between;gap:var(--s1);counter-reset:st;font-size:var(--t-xs);color:var(--ink2)}
+.steps li{counter-increment:st;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.steps li::before{content:counter(st);width:20px;height:20px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--ink2);background:var(--paper);flex:none}
+.steps li.done::before{content:"";background:var(--blue-100) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%230e3d7e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat;border-color:var(--line2)}
+.steps li[aria-current]{color:var(--deep);font-weight:600}
+.steps li[aria-current]::before{background:var(--blue-700);border-color:var(--blue-700);color:#fff}
+#b-day{align-self:flex-start}
+.railhead{font:600 var(--t-xl)/1.2 var(--display);color:var(--deep);margin:0;text-wrap:balance}
+#status{margin:0;color:var(--ink2);font-size:var(--t-sm);min-height:1.5em}
+.working{display:none;flex-direction:column;gap:var(--s2)}
+.prog{height:4px;border-radius:2px;background:var(--blue-100);overflow:hidden;position:relative}
+.prog::after{content:"";position:absolute;inset:0;width:40%;background:var(--blue-700);border-radius:2px;animation:slide 1.4s ease-in-out infinite}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+#activity{list-style:none;margin:0;padding:0;font-size:var(--t-sm);display:flex;flex-direction:column;gap:3px}
+#activity li{display:flex;gap:var(--s2);align-items:baseline;color:var(--ink2)}
+#activity li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line2);flex:none;transform:translateY(-1px)}
+#activity li.now{color:var(--ink);font-weight:500}
+#activity li.now::before{background:var(--blue-700);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+#activity code{font:400 12px/1.4 ui-monospace,Menlo,monospace;color:var(--ink2);margin-left:4px;white-space:nowrap}
+#elapsed{font-variant-numeric:tabular-nums;color:var(--ink2);font-size:var(--t-xs)}
+.acts{display:flex;flex-direction:column;gap:var(--s2)}
+.acts .row{display:flex;gap:var(--s2)}
+.acts .row .btn{flex:1;padding-left:8px;padding-right:8px}
+.carsrow{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);color:var(--ink2);font-size:var(--t-sm)}
+.carsrow input{width:64px}
+/* what each state shows */
+#approve,#play,#demo,#again,.carsrow{display:none}
+.stage[data-state=idle] #plan,.stage[data-state=idle] #demo,.stage[data-state=idle] .carsrow{display:flex}
+.stage[data-state=planning] #plan,.stage[data-state=planning] .acts .row{display:none}
+.stage[data-state=planning] .working{display:flex}
+.stage[data-state=planning] #status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.stage[data-state=review] #approve,.stage[data-state=review] #play,.stage[data-state=review] .carsrow{display:flex}
+.stage[data-state=review] .acts{display:grid;grid-template-columns:1fr 1fr}
+.stage[data-state=review] .acts .row{display:contents}
+.stage[data-state=review] #approve,.stage[data-state=review] .carsrow{grid-column:1/-1}
+.stage[data-state=review] #play,.stage[data-state=review] #demo{order:1}
+.stage[data-state=review] #plan{order:2}
+.stage[data-state=review] .carsrow{order:3}
+.stage[data-state=night] #plan{display:none}
+.stage[data-state=night] #play{display:flex}
+.stage[data-state=done] #plan{display:none}
+.stage[data-state=done] #again{display:flex}
+.stage[data-auto="1"] #demo{display:flex}
+.stage[data-auto="1"][data-state=planning] .acts .row{display:flex}
+.stage[data-auto="1"] #plan,.stage[data-auto="1"] #approve,.stage[data-auto="1"] .carsrow{display:none}
+.stage[data-clock="1"] #approve,.stage[data-clock="1"] #plan,.stage[data-clock="1"] .carsrow,.stage[data-clock="1"] .railhead,.stage[data-clock="1"] #b-day{display:none}
+
+/* the clock: shown whenever simulated time is running */
+.nightblk{display:none;flex-direction:column;gap:var(--s2)}
+.stage[data-clock="1"] .nightblk{display:flex}
+.stage[data-clock="1"] .rail,.stage[data-clock="1"] .mapkey{background:var(--night2);border-color:var(--night-line);color:var(--night-ink)}
+.stage[data-clock="1"] .rail .steps,.stage[data-clock="1"] .rail #status{color:var(--night-ink2)}
+.stage[data-clock="1"] .rail .steps li[aria-current]{color:#fff}
+.stage[data-clock="1"] .rail .steps li::before{background:transparent;border-color:var(--night-line);color:var(--night-ink2)}
+.stage[data-clock="1"] .rail .steps li.done::before{background:var(--night-line) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23e6effb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+.stage[data-clock="1"] .rail .steps li[aria-current]::before{background:var(--night-blue);border-color:var(--night-blue);color:var(--night)}
+.stage[data-clock="1"] .dock .btn{background:transparent;border-color:var(--night-line);color:var(--night-ink)}
+.stage[data-clock="1"] .dock .btn:hover:not(:disabled){background:var(--night-line)}
+.stage[data-clock="1"] .dock :focus-visible{outline-color:var(--night-blue)}
+#nightlabel{font:600 var(--t-lg)/1.2 var(--display);color:#fff}
+#clock{font:700 var(--t-clock)/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#fff}
+.tl{position:relative;height:8px;border-radius:4px;background:var(--night-line);overflow:hidden}
+.tl .tlq{position:absolute;left:22.222%;width:66.667%;top:0;bottom:0;background:#3d669f}
+.tl .tlfill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--night-blue);border-radius:4px}
+.tlx{display:flex;justify-content:space-between;font-size:var(--t-xs);color:var(--night-ink2);font-variant-numeric:tabular-nums}
+#ncount{margin:var(--s1) 0 0;font-size:var(--t-md);color:var(--night-ink)}
+#ncount b{font:700 var(--t-2xl)/1 var(--display);color:#fff;margin-right:6px;font-variant-numeric:tabular-nums}
+#ticker{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:var(--t-sm)}
+#ticker li{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:var(--s2);align-items:baseline;animation:land .5s ease-out}
+#ticker li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ticker time{font-variant-numeric:tabular-nums;color:var(--night-ink2)}
+#ticker .sw{margin:0;width:10px;height:10px}
+@keyframes land{from{opacity:0;transform:translateY(-6px)}}
+
+/* map key and tools */
+.mapkey{pointer-events:auto;flex:0 1 auto;min-height:0;overflow:auto;background:var(--paper);border:1px solid var(--line2);border-radius:var(--r-md);box-shadow:var(--float);padding:var(--s3);display:flex;flex-direction:column;gap:var(--s2);font-size:var(--t-xs);color:var(--ink2)}
+.maptools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#carbtns{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-basis:100%}
+#carbtns:empty{display:none}
+.mapkey label{display:flex;align-items:center;gap:var(--s2);justify-content:space-between}
+.mapkey select{flex:1;min-width:0;font-size:var(--t-sm);padding:5px 8px}
+.keyd summary{cursor:pointer;color:var(--deep);font-weight:500;font-size:var(--t-sm);border-radius:4px}
+.keyd summary:hover{color:var(--blue-700)}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:4px var(--s3);margin-top:var(--s2);align-items:center}
+.legend .k{display:flex;align-items:center;gap:6px;min-width:0}
+.legend .wide{grid-column:1/-1}
+.legend i{flex:none;display:inline-block}
+.legend i.ln{width:20px;height:0;border-top:3px solid}
+.legend i.ln.dash{border-top-style:dashed;border-top-width:2px}
+.legend i.sh{width:12px;height:12px;background:var(--ink2)}
+.legend i.dot{border-radius:50%}
+.legend i.dia{transform:rotate(45deg) scale(.82)}
+.legend i.box{background:none;border:2px solid var(--crit);position:relative}
+.legend i.box::after{content:"";position:absolute;inset:-1px;background:linear-gradient(45deg,transparent 43%,var(--crit) 43%,var(--crit) 57%,transparent 57%)}
+.legend i.star{background:var(--ink);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.legend i.drop{background:var(--deep);border-radius:0 50% 50% 50%;transform:rotate(45deg) scale(.8)}
+.ramp{flex:1;height:10px;border:1px solid var(--line);border-radius:3px;background:linear-gradient(90deg,#fff,#84b9f3);margin:0 2px}
+.stage[data-clock="1"] .mapkey .keyd,.stage[data-clock="1"] .mapkey label{display:none}
+.stage[data-clock="1"] .cap .how{display:none}
+.cap{position:absolute;right:var(--s3);bottom:var(--s2);margin:0;max-width:calc(100% - 560px);text-align:right;font-size:var(--t-xs);line-height:1.35;color:var(--ink2);pointer-events:none;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;transition:color .5s}
+.stage[data-clock="1"] .cap{color:var(--night-ink2);text-shadow:none}
+#zonecard{position:absolute;right:var(--s4);top:var(--s4);width:min(360px,calc(100% - 32px));max-height:calc(100% - 96px);overflow:auto;padding:var(--s3) var(--s4);background:var(--paper);border:1px solid var(--line2);border-radius:var(--r-md);box-shadow:var(--float);font-size:var(--t-sm);display:none;z-index:2}
+#zonecard h3{font-size:var(--t-lg);margin:0 28px 4px 0}
+#zonecard dl{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:var(--s2) 0}
+#zonecard dt{color:var(--ink2);font-size:var(--t-xs)}#zonecard dd{margin:0}
+#zoneclose{position:absolute;right:8px;top:8px;width:30px;height:30px;padding:0;font-size:18px;line-height:1}
+
+/* the sheet: tonight's brief as a document, with chat, feed and plan behind it */
+.sheet{display:flex;flex-direction:column;min-height:0;min-width:0;border-left:1px solid var(--line);background:var(--paper)}
+.tabs{display:flex;flex-wrap:wrap;gap:var(--s1);padding:0 var(--s4);border-bottom:1px solid var(--line)}
+.tab{padding:14px 14px 12px;border:0;border-bottom:3px solid transparent;background:none;color:var(--ink2);cursor:pointer;font-weight:500;font-size:var(--t-md);border-radius:4px 4px 0 0;transition:color .15s,background-color .15s}
+.tab:hover{color:var(--deep);background:var(--wash)}
+.tab[aria-selected=true]{color:var(--deep);border-bottom-color:var(--blue-700);font-weight:600}
+.pane{display:none;overflow-y:auto;overflow-wrap:anywhere;padding:var(--s5)}
+.sheet .pane{flex:1;min-height:0}
+.pane.on{display:block}
+.pane h2{font-size:var(--t-xl);margin:var(--s2) 0}.pane h3{font-size:var(--t-lg);margin:var(--s4) 0 var(--s1)}
+.pane p{margin:var(--s2) 0}.pane ul{margin:var(--s1) 0;padding-left:22px}.pane li{margin:3px 0}
+.pane code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;background:var(--wash);padding:0 4px;border-radius:4px}
+#p-brief{padding:var(--s5) var(--s6) var(--s6);font-size:17px;line-height:1.6}
+#p-brief>h2:first-of-type{font-size:var(--t-2xl);line-height:1.15;margin:0 0 var(--s1)}
+#p-brief>h2:first-of-type+p>i:only-child{color:var(--ink2);font-style:normal;font-size:var(--t-sm)}
+#p-brief p,#p-brief ul{max-width:64ch}
+#p-brief b{color:var(--deep)}
+.dochead{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s4);padding-bottom:var(--s3);border-bottom:1px solid var(--line);font-size:var(--t-sm)}
+.dochead p{margin:0}
+.writing{display:flex;align-items:baseline;gap:var(--s2);color:var(--ink2);font-size:var(--t-sm);margin:0 0 var(--s3)}
+.writing::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--blue-700);animation:pulse 1s ease-in-out infinite}
+.empty{max-width:52ch}
+.empty h2{font-size:var(--t-2xl);line-height:1.2;margin-bottom:var(--s3)}
+.sheetfoot{padding:10px var(--s4);border-top:1px solid var(--line);font-size:var(--t-xs);color:var(--ink2);display:flex;flex-wrap:wrap;gap:2px var(--s2);align-items:center}
+.quiet{border:0;background:none;padding:2px 4px;color:var(--deep);text-decoration:underline;text-underline-offset:3px;cursor:pointer;border-radius:4px;font-size:inherit}
+.quiet:hover{color:var(--blue-700);background:var(--wash)}
+.item{padding:var(--s3) 0;border-bottom:1px solid var(--line)}
+.item b{color:var(--deep)}.item .read{color:var(--ink2);font-size:var(--t-sm);margin-top:var(--s1)}
+.item img{max-width:240px;border:1px solid var(--line);border-radius:var(--r-sm);margin-top:var(--s2);display:block}
+#p-chat.on{display:flex;flex-direction:column;padding-bottom:var(--s4)}
+#chatlog{flex:1;min-height:80px;overflow-y:auto}
+.msg{padding:10px 14px;border-radius:var(--r-md);margin:var(--s2) 0;max-width:92%}
+.msg p:first-child{margin-top:0}.msg p:last-child{margin-bottom:0}
+.msg.user{background:var(--blue-700);color:#fff;margin-left:auto;width:fit-content}
+.msg.bot{background:var(--wash);border:1px solid var(--line)}
+.msg.pending{color:var(--ink2);display:flex;align-items:center;gap:var(--s2);width:fit-content}
+.msg.pending::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue-700);animation:pulse 1s ease-in-out infinite}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--s2)}
+.chatrow{display:flex;gap:var(--s2);margin-top:var(--s3)}
+.chatrow input{flex:1;min-width:0;padding:10px 12px}
+.chatrow input:disabled{background:var(--wash)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:var(--t-sm);font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink2);font-weight:500;white-space:nowrap}
+tbody tr:hover{background:var(--wash)}
+td.n,th.n{text-align:right}
+.barcell{display:flex;align-items:center;gap:var(--s2);white-space:nowrap}
+.barcell i{display:block;height:10px;background:var(--blue);border-radius:0 4px 4px 0;min-width:2px}
+.pane details{border:1px solid var(--line);border-radius:var(--r-sm);margin:6px 0;padding:8px 12px}
+.pane details summary{cursor:pointer;color:var(--deep);font-weight:500;border-radius:4px}
+.pane details summary:hover{color:var(--blue-700)}
+.pane details pre{white-space:pre-wrap;word-break:break-word;font-size:var(--t-xs);background:var(--wash);padding:var(--s2);border-radius:6px;margin:6px 0;max-height:240px;overflow:auto}
+.trace-note{padding:6px 12px;border-left:3px solid var(--blue);background:var(--wash);margin:6px 0;font-size:var(--t-sm)}
+
+/* headline result: this session against the three baselines */
+.score{border-top:1px solid var(--line);background:var(--wash);padding:var(--s3) var(--s5)}
+#tiles{display:grid;grid-template-columns:auto minmax(300px,1.1fr) minmax(0,2fr);gap:var(--s3) var(--s6);align-items:center}
+.hl b{display:block;font:700 var(--t-3xl)/1 var(--display);color:var(--deep);font-variant-numeric:tabular-nums}
+.hl span{display:block;font:600 var(--t-md)/1.3 var(--display);color:var(--deep);margin-top:2px}
+.hl small{display:block;color:var(--ink2);font-size:var(--t-xs);max-width:26ch;margin-top:2px}
+.bars{display:grid;grid-template-columns:auto minmax(60px,1fr) auto;gap:5px var(--s3);align-items:center;font-size:var(--t-sm);color:var(--ink2)}
+.bars .track{height:12px;background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.bars .track i{display:block;height:100%;width:0;border-radius:0 5px 5px 0;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.bars .v{font:600 var(--t-md)/1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums;text-align:right;min-width:2ch}
+.bars .you{color:var(--deep);font-weight:600}
+.bars .you+.track{height:20px;border-radius:8px}
+.bars .you+.track+.v{font-size:var(--t-xl);color:var(--deep)}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s2) var(--s4);margin:0}
+.stats div{min-width:0}
+.stats dt{color:var(--ink2);font-size:var(--t-xs)}
+.stats dd{margin:0}
+.stats dd b{display:block;font:600 var(--t-xl)/1.25 var(--display);color:var(--deep);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats dd small{display:block;color:var(--ink2);font-size:var(--t-xs);line-height:1.35}
+
+/* below the first screen */
+.detail{padding:var(--s5) var(--s5) var(--s6);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--s5) var(--s7);align-items:start}
+.detail h2{font-size:var(--t-xl);margin-bottom:var(--s1)}
+.detail .sub{margin:0 0 var(--s3);color:var(--ink2);font-size:var(--t-sm)}
+.assume{grid-column:1/-1;color:var(--ink2);font-size:var(--t-sm);margin:0;max-width:120ch}
+.assume input{width:72px;padding:3px 6px}
+#chartbox{position:relative;height:340px}
+#chartbox canvas{width:100%;height:100%;display:block}
+#ctip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line2);border-radius:var(--r-sm);padding:8px 10px;font-size:var(--t-xs);box-shadow:var(--float);display:none;white-space:nowrap}
+#logbox{max-height:340px;overflow:auto}
+.behind{border-top:1px solid var(--line);padding:var(--s5) var(--s5) var(--s7);scroll-margin-top:var(--s3)}
+.behind>h2{font-size:var(--t-xl)}
+.behind>.sub{margin:2px 0 var(--s3);color:var(--ink2);font-size:var(--t-sm)}
+.behind .tabs{padding:0}
+.behind .pane{padding:var(--s4) 0 0;max-height:80vh}
+.behind .pane>*{max-width:1100px}
+#p-about>*{max-width:74ch}
+
+@media (max-width:1099px){
+  .screen{height:auto;display:block}
+  .stage{display:block}
+  .mapwrap{display:flex;flex-direction:column;overflow:visible}
+  .dock{display:contents}
+  .rail,.mapkey{margin:var(--s3);box-shadow:none}
+  .rail{order:1;overflow:visible}
+  .mapbox{order:2;position:relative;inset:auto;height:56vh;min-height:340px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .mapkey{order:4}
+  .cap{order:3;position:static;max-width:none;text-align:left;margin:var(--s1) var(--s3) 0;text-shadow:none}
+  #zonecard{order:5}
+  .stage[data-clock="1"] .cap{color:var(--ink2)}
+  #zonecard{position:static;width:auto;max-height:none;margin:var(--s3);box-shadow:none}
+  .sheet{border-left:0;border-top:1px solid var(--line)}
+  .sheet .pane{max-height:75vh}
+  #p-brief{padding:var(--s4)}
+  #tiles{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .detail{grid-template-columns:minmax(0,1fr);padding:var(--s4)}
+  .mast,.score,.behind{padding-left:var(--s4);padding-right:var(--s4)}
+  .brand{grid-template-columns:minmax(0,1fr)}
+  .rail{scroll-margin-top:var(--s2)}
+  #clock{font-size:56px}
+}
+@media (min-width:1700px){
+  :root{--t-md:17px;--t-sm:15px;--t-xs:14px;--t-clock:84px}
+  .dock{width:372px}
+  #p-brief{font-size:19px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<a class="skip" href="#sheet">Skip to tonight's brief</a>
+<div class="screen">
 
-<style>
-.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between}
-.top h1{font-size:28px}
-.top p{margin:4px 0 0;color:var(--ink2);max-width:70ch}
-.badges{display:flex;flex-wrap:wrap;gap:8px}
-.badge{padding:3px 11px;border-radius:999px;background:var(--wash);border:1px solid var(--line);color:var(--deep);font-size:13px;white-space:nowrap}
-.badge.warn{border-color:var(--crit);color:var(--crit);background:#fff}
-</style>
-<header class="top">
-  <div>
+<header class="mast">
+  <div class="brand">
     <h1>Aquira Planner: Atlanta</h1>
-    <p>An AI agent that decides where leak-detecting radar vehicles drive tonight, street by street, and explains why. The streets are Atlanta's. The pipes, leaks, weather and reports are simulated.</p>
-  </div>
-  <div class="badges">
     <span class="badge warn">Simulated leaks, not real findings</span>
-    <span class="badge" id="b-mode">Planner: starting</span>
-    <span class="badge" id="b-day">Day 1 of 30</span>
+    <p>An AI agent plans tonight's leak-survey routes. Only the streets are real; the rest is simulated.</p>
   </div>
+  <section class="session" aria-label="Controls">
+    <label for="useclaude"><input id="useclaude" type="checkbox" checked> Plan with Claude</label>
+    <span class="badge" id="b-mode">Planner: starting</span>
+    <span class="sep" aria-hidden="true"></span>
+    <label for="autoN">Auto-run <select id="autoN" title="One night is played on the map at full length, 3 or 7 nights are played briefly, and a run to the end skips the playback."><option value="1">1 night</option><option value="3">3 nights</option><option value="7">7 nights</option><option value="30">to the end</option></select></label>
+    <button class="btn sm" id="auto" disabled>Start</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button class="btn sm" id="restart" disabled>Restart</button>
+  </section>
 </header>
 
-<style>
-.bar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:12px 14px;background:var(--wash);border:1px solid var(--line);border-radius:10px}
-.bar label{display:flex;align-items:center;gap:8px;color:var(--ink2);font-size:14px}
-.bar input[type=number],.bar select,.maptools select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
-.bar input[type=number]{width:60px}
-.btn{padding:8px 16px;border-radius:8px;border:1px solid var(--blue);background:var(--paper);color:var(--deep);font-weight:500;cursor:pointer}
-.btn.primary{background:var(--blue);color:#fff}
-.btn.sm{padding:4px 10px;font-size:13px}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.sep{width:1px;align-self:stretch;background:var(--line)}
-#status{color:var(--ink2);font-size:14px;margin-left:auto;text-align:right;max-width:46ch}
-</style>
-<section class="bar" aria-label="Controls">
-  <label for="cars">Cars tonight <input id="cars" type="number" min="1" max="5" value="2"></label>
-  <button class="btn primary" id="plan" disabled>Plan tonight</button>
-  <button class="btn" id="approve" disabled>Approve and run the night</button>
-  <span class="sep"></span>
-  <label for="autoN">Auto-run <select id="autoN"><option value="3">3 nights</option><option value="7">7 nights</option><option value="30">to the end</option></select></label>
-  <button class="btn" id="auto" disabled>Start</button>
-  <span class="sep"></span>
-  <label for="useclaude"><input id="useclaude" type="checkbox" checked> Plan with Claude</label>
-  <button class="btn" id="restart" disabled>Restart</button>
-  <span id="status" role="status">Starting the simulator.</span>
-</section>
+<main class="stage" id="stage" data-state="idle" data-auto="0" data-clock="0">
+  <section class="mapwrap" aria-label="Map and tonight's steps">
+    <div class="dock" id="dock">
+    <div class="rail" id="rail">
+      <ol class="steps" id="steps" aria-label="The daily loop">
+        <li data-step="plan">Plan</li><li data-step="review">Review</li><li data-step="night">Night</li><li data-step="report">Report</li>
+      </ol>
+      <span class="badge" id="b-day">Day 1 of 30</span>
+      <h2 class="railhead" id="railhead">Plan tonight</h2>
+      <div class="nightblk" id="nightblk">
+        <div id="nightlabel">Night 1</div>
+        <div id="clock" aria-label="Simulated time">21:00</div>
+        <div class="tl" aria-hidden="true"><i class="tlq"></i><i class="tlfill" id="tlfill"></i></div>
+        <div class="tlx" aria-hidden="true"><span>21:00</span><span>quiet window 23:00 to 05:00</span><span>06:00</span></div>
+        <p id="ncount"></p>
+        <ol id="ticker" aria-label="Leaks confirmed tonight"></ol>
+      </div>
+      <p id="status" role="status">Starting the simulator.</p>
+      <div class="working" id="working">
+        <div class="prog" aria-hidden="true"></div>
+        <ul id="activity" aria-label="What the planner is doing"></ul>
+        <span id="elapsed"></span>
+      </div>
+      <div class="acts">
+        <button class="btn primary lg" id="plan" disabled>Plan tonight</button>
+        <button class="btn primary lg" id="approve" disabled>Approve and run the night</button>
+        <div class="row">
+          <button class="btn sm" id="play" disabled>Play the night</button>
+          <button class="btn sm" id="demo" disabled title="Plans tonight, pauses on the plan, then approves it and plays the night on the map without further clicks.">Run hands-free</button>
+          <button class="btn sm" id="again">Restart the simulation</button>
+        </div>
+        <label class="carsrow" for="cars">Cars tonight <input id="cars" type="number" min="1" max="5" value="2"></label>
+      </div>
+    </div>
 
-<style>
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.tile{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
-.tile span{display:block;color:var(--ink2);font-size:13px}
-.tile b{font-family:var(--display);font-size:24px;color:var(--deep);font-variant-numeric:tabular-nums}
-.tile small{display:block;color:var(--ink2);font-size:12.5px;min-height:1.2em}
-.assume{color:var(--ink2);font-size:13px;margin:6px 0 0}
-.assume input{width:64px;padding:2px 6px;border:1px solid var(--line);border-radius:6px}
-</style>
-<section aria-label="Results so far">
-  <div class="tiles" id="tiles">
-    <div class="tile"><span>Nights run</span><b>0</b><small>of 30</small></div>
-    <div class="tile"><span>Leaks found</span><b>0</b><small>&nbsp;</small></div>
-    <div class="tile"><span>Leak-days avoided</span><b>0</b><small>against fixed rotation</small></div>
-    <div class="tile"><span>Water saved</span><b>0 m³</b><small>against fixed rotation</small></div>
-    <div class="tile"><span>False crew visits</span><b>0</b><small>&nbsp;</small></div>
-    <div class="tile"><span>Street scanned</span><b>0 km</b><small>&nbsp;</small></div>
-  </div>
-  <p class="assume">Three baseline policies run on the same simulated city every night, with the same number of cars, so each figure can be compared. Water figures assume a small, medium or large leak loses 8, 40 or 150 m³ a day, and <label for="cost">water costs $<input id="cost" type="number" min="0" step="0.1" value="1.5"> per m³</label>. These are placeholders, not sourced figures.</p>
-</section>
-
-<style>
-.main{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;align-items:start}
-@media (max-width:960px){.main,.lower{grid-template-columns:minmax(0,1fr)!important}}
-.card{border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
-.maptools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;font-size:13px;color:var(--ink2)}
-.maptools .sp{flex:1}
-#clock{font-family:var(--display);color:var(--deep);font-variant-numeric:tabular-nums;min-width:52px;text-align:right;font-size:15px}
-.mapbox{position:relative;height:700px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;touch-action:none;cursor:grab}
-.mapbox canvas{display:block;width:100%;height:100%}
-#tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12.5px;box-shadow:0 2px 8px rgba(16,35,63,.12);max-width:260px;display:none}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:13px;color:var(--ink2);align-items:center}
-.legend i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
-.legend i.dash{border-top-style:dashed;border-top-width:2px}
-.ramp{display:inline-block;width:90px;height:10px;border:1px solid var(--line);border-radius:3px;background:linear-gradient(90deg,#fff,#84b9f3);vertical-align:middle;margin:0 6px}
-.cap{color:var(--ink2);font-size:13px;margin:8px 0 0}
-#zonecard{margin-top:10px;padding:10px 12px;background:var(--wash);border:1px solid var(--line);border-radius:8px;font-size:13.5px;display:none}
-#zonecard h3{font-size:15px;margin-bottom:4px}
-#zonecard dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 14px;margin:6px 0}
-#zonecard dt{color:var(--ink2);font-size:12px}#zonecard dd{margin:0}
-.tabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--line);margin-bottom:12px}
-.tab{padding:8px 11px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink2);cursor:pointer;font-weight:500}
-.tab[aria-selected=true]{color:var(--deep);border-bottom-color:var(--blue)}
-.pane{display:none;max-height:790px;overflow-y:auto;overflow-wrap:anywhere}
-.pane.on{display:block}
-.pane h2{font-size:19px;margin:6px 0}.pane h3{font-size:16px;margin:12px 0 4px}
-.pane p{margin:6px 0}.pane ul{margin:4px 0;padding-left:20px}
-.note{color:var(--ink2)}
-.item{padding:10px 0;border-bottom:1px solid var(--line)}
-.item b{color:var(--deep)}.item .read{color:var(--ink2);font-size:13px;margin-top:4px}
-.item img{max-width:220px;border:1px solid var(--line);border-radius:6px;margin-top:6px;display:block}
-.msg{padding:9px 12px;border-radius:10px;margin:8px 0;max-width:92%}
-.msg.user{background:var(--blue);color:#fff;margin-left:auto;width:fit-content}
-.msg.bot{background:var(--wash);border:1px solid var(--line)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chatrow{display:flex;gap:8px;margin-top:10px}
-.chatrow input{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
-.tw{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--ink2);font-weight:500;white-space:nowrap}
-td.n,th.n{text-align:right}
-.ok{color:var(--deep);font-weight:500}.bad{color:var(--crit);font-weight:600}
-.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:var(--wash);color:var(--deep);white-space:nowrap}
-.pill.fail{border-color:var(--crit);color:var(--crit);background:#fff}
-.barcell{display:flex;align-items:center;gap:8px;white-space:nowrap}
-.barcell i{display:block;height:10px;background:var(--blue);border-radius:0 4px 4px 0;min-width:2px}
-details{border:1px solid var(--line);border-radius:8px;margin:6px 0;padding:6px 10px}
-details summary{cursor:pointer;color:var(--deep);font-weight:500}
-details pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--wash);padding:8px;border-radius:6px;margin:6px 0;max-height:220px;overflow:auto}
-.trace-note{padding:6px 10px;border-left:3px solid var(--blue);background:var(--wash);margin:6px 0;font-size:13.5px}
-</style>
-<section class="main">
-  <div class="card">
-    <div class="maptools">
-      <button class="btn sm" id="z-fit">Whole city</button>
-      <span id="carbtns"></span>
-      <button class="btn sm" id="z-in" aria-label="Zoom in">+</button>
-      <button class="btn sm" id="z-out" aria-label="Zoom out">−</button>
+    <div class="mapkey" id="mapkey">
+      <div class="maptools">
+        <button class="btn sm" id="z-fit">Whole city</button>
+        <button class="btn sm" id="z-in" aria-label="Zoom in">+</button>
+        <button class="btn sm" id="z-out" aria-label="Zoom out">−</button>
+        <span id="carbtns"></span>
+      </div>
       <label for="layer">Colour zones by <select id="layer"><option value="auto">Leak risk</option><option value="days">Days since last scan</option><option value="age">Pipe age</option><option value="hist">Leaks in the last 5 years</option><option value="ground">Ground (harder for radar is darker)</option></select></label>
-      <span class="sp"></span>
-      <button class="btn sm" id="play" disabled>Play the night</button>
-      <span id="clock">21:00</span>
+      <details class="keyd" id="keyd" open><summary>Map key</summary><div class="legend" id="legend"></div></details>
+    </div>
     </div>
     <div class="mapbox" id="mapbox">
       <canvas id="map" role="img" aria-label="Street map of Atlanta with tonight's routes"></canvas>
       <div id="tip"></div>
     </div>
-    <div class="legend" id="legend"></div>
     <div id="zonecard"></div>
-    <p class="cap">Scroll or pinch to zoom, drag to move, click a zone for its details. Zoom in on a route to see each street driven once in each direction, offset to the right-hand side of travel. Street network © OpenStreetMap contributors.</p>
-  </div>
-  <div class="card">
+
+    <p class="cap"><span class="how">Scroll or pinch to zoom, drag to move, click a zone for its details. </span>Street network © OpenStreetMap contributors.</p>
+  </section>
+
+  <section class="sheet" id="sheet" data-tabs aria-label="Tonight's brief, chat, feed and plan">
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" aria-selected="true" data-t="brief">Brief</button>
       <button class="tab" role="tab" aria-selected="false" data-t="chat">Chat</button>
       <button class="tab" role="tab" aria-selected="false" data-t="feed">Feed</button>
       <button class="tab" role="tab" aria-selected="false" data-t="plan">Plan</button>
-      <button class="tab" role="tab" aria-selected="false" data-t="trace">Agent trace</button>
-      <button class="tab" role="tab" aria-selected="false" data-t="eval">Evaluation</button>
-      <button class="tab" role="tab" aria-selected="false" data-t="about">About</button>
     </div>
-    <div class="pane on" id="p-brief"><p class="note">Press <b>Plan tonight</b>. The planner reads today's feed (alarms, ATL311 requests in English and Spanish, crew notes, repair reports with photos, road-closure notices), picks the zones, routes each car along real streets and writes its brief here.</p><p class="note">Then ask it questions in <b>Chat</b>, see what it did in <b>Agent trace</b>, and press <b>Approve and run the night</b> to see what the scans find.</p></div>
+    <div class="pane on" id="p-brief"><div class="empty"><h2>Tonight's brief will be written here</h2><p class="note">Press <b>Plan tonight</b>. The planner reads today's feed (alarms, ATL311 requests in English and Spanish, crew notes, repair reports with photos, road-closure notices), picks the zones, routes each car along real streets and writes its brief here.</p><p class="note">Then ask it questions in <b>Chat</b>, see what it did in <b>Agent trace</b>, and press <b>Approve and run the night</b> to see what the scans find.</p></div></div>
     <div class="pane" id="p-chat">
       <div id="chatlog"></div>
       <div class="chips" id="chips"></div>
@@ -177,9 +394,40 @@ details pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background
     </div>
     <div class="pane" id="p-feed"><p class="note">Today's feed appears here after planning, with how each item was read.</p></div>
     <div class="pane" id="p-plan"><p class="note">No plan yet.</p></div>
-    <div class="pane" id="p-trace"><p class="note">After planning, this lists every step the planner took: each model call and each tool call, with what was asked and what came back.</p></div>
-    <div class="pane" id="p-eval"></div>
-    <div class="pane" id="p-about">
+    <div class="sheetfoot">Further down the page: <button class="quiet" data-go="trace">Agent trace</button><button class="quiet" data-go="eval">Evaluation</button><button class="quiet" data-go="about">About and limits</button></div>
+  </section>
+</main>
+
+<section class="score" aria-label="Results so far">
+  <div id="tiles"></div>
+</section>
+</div>
+
+<section class="detail" aria-label="Results in detail">
+  <p class="assume">Three baseline policies run on the same simulated city every night, with the same number of cars, so each figure can be compared. Water figures assume a small, medium or large leak loses 8, 40 or 150 m³ a day, and <label for="cost">water costs $<input id="cost" type="number" min="0" step="0.1" value="1.5"> per m³</label>. These are placeholders, not sourced figures.</p>
+  <div>
+    <h2>Leaks found, night by night</h2>
+    <p class="sub">Running total for this session and for three baseline policies on the same simulated city.</p>
+    <div id="chartbox"><canvas id="chart" role="img" aria-label="Line chart of cumulative leaks found per night for this session and three baselines"></canvas><div id="ctip"></div></div>
+  </div>
+  <div>
+    <h2>Decision log</h2>
+    <p class="sub">One row per approved night.</p>
+    <div id="logbox"><p class="note">No nights run yet.</p></div>
+  </div>
+</section>
+
+<section class="behind" id="behind" data-tabs aria-label="Agent trace, evaluation and about">
+  <h2>Behind the plan</h2>
+  <p class="sub">Every step the agent took, how the system is tested, and what it cannot claim.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-t="trace">Agent trace</button>
+    <button class="tab" role="tab" aria-selected="false" data-t="eval">Evaluation</button>
+    <button class="tab" role="tab" aria-selected="false" data-t="about">About</button>
+  </div>
+  <div class="pane on" id="p-trace"><p class="note">After planning, this lists every step the planner took: each model call and each tool call, with what was asked and what came back.</p></div>
+  <div class="pane" id="p-eval"></div>
+  <div class="pane" id="p-about">
       <h2>What this is</h2>
       <p>Aquira is a startup idea for finding water leaks in buried pipes with ground-penetrating radar mounted on vehicles. A vehicle covers far more ground in a night than a crew on foot, so the valuable question becomes where to send it. This page is the agent that answers it, built for MIT 15.071, Project 2.</p>
       <h3>What the agent does, and what it leaves to tools</h3>
@@ -204,31 +452,8 @@ details pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background
         <li>Routes are valid street-by-street paths, not proven shortest ones.</li>
         <li>With "Plan with Claude" off, keyword rules and a fixed procedure stand in for the agent. The badge at the top says which is in use.</li>
       </ul>
-    </div>
   </div>
 </section>
-
-<style>
-.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
-.lower h2{font-size:18px;margin-bottom:4px}
-#chartbox{position:relative;height:300px}
-#chartbox canvas{width:100%;height:100%;display:block}
-#ctip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12.5px;box-shadow:0 2px 8px rgba(16,35,63,.12);display:none;white-space:nowrap}
-#logbox{max-height:330px;overflow:auto}
-</style>
-<section class="lower">
-  <div class="card">
-    <h2>Leaks found, night by night</h2>
-    <p class="cap" style="margin:0 0 6px">Running total for this session and for three baseline policies on the same simulated city.</p>
-    <div id="chartbox"><canvas id="chart" role="img" aria-label="Line chart of cumulative leaks found per night for this session and three baselines"></canvas><div id="ctip"></div></div>
-  </div>
-  <div class="card">
-    <h2>Decision log</h2>
-    <p class="cap" style="margin:0 0 6px">One row per approved night.</p>
-    <div id="logbox"><p class="note">No nights run yet.</p></div>
-  </div>
-</section>
-</div>
 
 <script src="atlanta.js"></script>
 <script src="sim.js"></script>
@@ -238,10 +463,14 @@ const EVAL = /*EVAL*/null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num = (x, d = 0) => Number(x).toLocaleString("en-US", {maximumFractionDigits:d});
-const CARS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"], INK = "#10233f", INK2 = "#5a6b82", CRIT = "#c8322f";
-const SERIES = [["you", "This session", "#257de0"], ["pipeline", "Keyword rules", "#00b894"], ["structured", "Risk score only", "#f47230"], ["rotation", "Fixed rotation", "#7b8798"]];
+const CARS = ["#f47230", "#00a884", "#8a63f0", "#d99a00", "#e9679b"], INK = "#10233f", INK2 = "#5a6b82", CRIT = "#c8322f";
+const SERIES = [["you", "This session", "#257de0"], ["pipeline", "Keyword rules", "#0b8f73"], ["structured", "Risk score only", "#d9652a"], ["rotation", "Fixed rotation", "#7b8798"]];
 let api = null, sample = null, zones = [], st = null, view = null, brief = "", feed = null, signals = [], chatMsgs = [], busy = false, P = null, trace = [], selZone = null, plannerUsed = "", auto = false;
 const TESTS = {};                       // scenario id -> {claude:{pass, runs, detail}, standin:{pass, runs, detail}}
+let planning = false, night = null, justReported = false, autoShow = 0, chatBusy = false, elapsedT = 0, prevBars = {};
+const REDUCED = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : {matches:false};
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const carCol = n => CARS[(n - 1) % CARS.length];
 
 function md(text){
   const out = []; let list = false;
@@ -259,15 +488,38 @@ function md(text){
 }
 const status = t => { $("status").textContent = t; };
 const useClaude = () => !!sample && $("useclaude").checked;
+/* Which step of the daily loop the page is on. Only decides what the step panel shows. */
+function syncState(){
+  const stage = $("stage"), done = !!(st && st.done), state = night ? "night" : planning ? "planning" : done ? "done" : view ? "review" : "idle";
+  stage.dataset.state = state; stage.dataset.auto = auto ? "1" : "0";
+  const order = ["plan", "review", "night", "report"], cur = state === "idle" ? (justReported ? "report" : "plan") : state === "planning" ? "plan" : state === "done" ? "report" : state, at = order.indexOf(cur);
+  document.querySelectorAll("#steps li").forEach((li, i) => { li.classList.toggle("done", i < at || state === "done"); if (i === at && state !== "done") li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
+  $("railhead").textContent = state === "planning" ? (useClaude() ? "Claude is planning the night" : "The stand-in is planning the night") : state === "review" ? "Review tonight's plan" : state === "done" ? "All " + st.days + " nights are run"
+    : justReported && st ? "Night " + st.nights + " is reported. Plan day " + st.day + " next." : "Plan tonight's routes";
+  $("plan").textContent = view ? "Plan again" : "Plan tonight"; $("plan").className = view ? "btn sm" : "btn primary lg";
+  $("demo").textContent = auto ? "Stop hands-free" : "Run hands-free";
+  $("play").textContent = night ? "Skip to morning" : MAP.playing() ? "Stop the preview" : "Preview the night";
+}
 function setBusy(b){
   busy = b; const ready = !!api && !b, done = st && st.done;
-  $("plan").disabled = !ready || done; $("restart").disabled = !api || (b && !auto); $("approve").disabled = !ready || !view || done; $("auto").disabled = !api || done || (b && !auto);
+  $("plan").disabled = !ready || done; $("restart").disabled = !api || (b && !auto); $("approve").disabled = !ready || !view || done; $("auto").disabled = $("demo").disabled = !api || done || (b && !auto);
   $("chatin").disabled = $("chatsend").disabled = !ready || !view; $("play").disabled = !view;
   document.querySelectorAll("[data-run]").forEach(x => { x.disabled = b || (x.dataset.run === "claude" && !sample); });
+  syncState();
 }
 function badges(){
   $("b-mode").textContent = "Planner: " + (useClaude() ? "Claude agent" : "rule-based stand-in");
-  if (st) $("b-day").textContent = st.done ? "Simulation finished" : "Day " + st.day + " of " + st.days;
+  if (st) $("b-day").textContent = night ? "Night " + night.day + " of " + st.days : st.done ? "Simulation finished" : "Day " + st.day + " of " + st.days;
+}
+/* Live list of what the planner is doing right now. Display only. */
+const TOOL_WORDS = {get_daily_feed:"Reading the daily feed", score_zones:"Scoring every zone for leak risk", check_suitability:"Checking ground and weather", search_incidents:"Searching past incidents", plan_routes:"Routing the cars street by street", validate_plan:"Checking the plan against the rules", explain_stop:"Explaining a stop"};
+function agentStep(text, tool){
+  const ul = $("activity"), last = ul.lastElementChild, key = tool || text;
+  if (last && last.dataset.k === key){ last.dataset.n = +last.dataset.n + 1; last.querySelector("span").textContent = " ×" + last.dataset.n; return; }
+  if (last) last.className = "";
+  const li = document.createElement("li"); li.className = "now"; li.dataset.k = key; li.dataset.n = 1;
+  li.innerHTML = "<div>" + esc(tool ? TOOL_WORDS[tool] || tool : text) + (tool ? " <code>" + esc(tool) + "</code>" : "") + "<span></span></div>"; ul.appendChild(li);
+  while (ul.children.length > 5) ul.firstElementChild.remove();
 }
 function layerInfo(){
   const k = $("layer").value, by = f => zones.map(f);
@@ -280,72 +532,98 @@ function layerInfo(){
 function selectZone(zid){
   selZone = zid; const d = api.zone_detail(zid), box = $("zonecard"); if (!d){ box.style.display = "none"; return; }
   const t = d.tonight, row = (k, v) => "<div><dt>" + esc(k) + "</dt><dd>" + esc(v) + "</dd></div>";
-  box.innerHTML = "<h3>" + esc(d.zone) + " · " + esc(d.neighbourhood) + "</h3><div class='note'>Landmark used in reports: " + esc(d.landmark) + " (invented name)</div><dl>" +
+  box.innerHTML = '<button class="btn" id="zoneclose" aria-label="Close zone details">×</button><h3>' + esc(d.zone) + " · " + esc(d.neighbourhood) + "</h3><div class='note'>Landmark used in reports: " + esc(d.landmark) + " (invented name)</div><dl>" +
     row("Street", d.street_km + " km (" + d.drive_km + " km to drive both sides)") + row("Mains", d.material + ", about " + d.age + " years, " + d.depth_m + " m deep") + row("Ground", d.ground) +
     row("Pressure", d.pressure) + row("Busy corridors", d.busy ? "yes, " + Math.round(d.busy_share * 100) + "% of street" : "no") + row("Leaks, last 5 years", d.leaks_last_5y) +
     row("Days since last scan", d.days_since_scan) + row("Scanned this session", d.scans.length ? "night " + d.scans.join(", ") : "not yet") +
     row("Leaks found here", d.found.length ? d.found.map(f => f.size + " on night " + f.day).join("; ") : "none") +
     (t ? row("Chance of an unfound leak", t.p_leak) + row("Chance a scan tonight catches it", t.p_detect_tonight) + row("Signals today", t.signals || "none") + row("In tonight's plan", t.in_plan ? "car " + t.in_plan.car + ", " + t.in_plan.eta + " to " + t.in_plan.leaves + " (" + t.in_plan.mode + ")" : (t.closed_tonight ? "no, closed" : "no")) : "") +
-    "</dl>" + (view ? '<button class="btn sm" id="askwhy">Ask the planner about ' + esc(d.zone) + "</button>" : "");
+    "</dl>" + (view && !night ? '<button class="btn sm" id="askwhy">Ask the planner about ' + esc(d.zone) + "</button>" : "");
   box.style.display = "block";
   const b = $("askwhy"); if (b) b.addEventListener("click", () => { showTab("chat"); sendChat("Why is " + d.zone + (t && t.in_plan ? "" : " not") + " in tonight's plan?"); });
+  $("zoneclose").addEventListener("click", () => { selZone = null; box.style.display = "none"; MAP.redraw(false); });
   MAP.redraw(false);
 }
-function showTab(t){
-  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x.dataset.t === t ? "true" : "false"));
-  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "p-" + t));
+function showTab(t, go){
+  const pane = $("p-" + t), grp = pane.closest("[data-tabs]");
+  grp.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x.dataset.t === t ? "true" : "false"));
+  grp.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p === pane));
+  if (go) grp.scrollIntoView({behavior:REDUCED.matches ? "auto" : "smooth", block:"start"});
 }
 
 /* ------------------------------------------------------------------ map (canvas) */
 const MAP = (function(){
-  const cv = $("map"), box = $("mapbox"), ctx = cv.getContext("2d"), base = document.createElement("canvas"), bctx = base.getContext("2d"), tip = $("tip");
+  const cv = $("map"), box = $("mapbox"), ctx = cv.getContext("2d"), base = document.createElement("canvas"), bctx = base.getContext("2d"), tip = $("tip"), stage = $("stage");
   const X = ATL.x, Y = ATL.y, cell = ATL.cell, maxX = Math.max(...X), maxY = Math.max(...Y);
   const cellIdx = {}; ATL.zones.forEach((z, i) => { cellIdx[z.row + "," + z.col] = i; });
   let W = 0, H = 0, dpr = 1, v = {s:1, ox:0, oy:0}, playT = null, raf = 0, tracks = [];
+  let nightK = 0, tw = 0, v0 = null, run = null, endT = 0, evI = 0, holdT = 0, pulses = [], T = null; const hidden = new Map();
+  /* Two palettes for the same drawing: paper by day, navy while the clock runs. nightK blends them. */
+  const DAY = {bg:[255, 255, 255], zlo:[255, 255, 255], zhi:[132, 185, 243], st:[157, 180, 209], busy:[95, 134, 184], label:[90, 107, 130], halo:[255, 255, 255], ink:[16, 35, 63], drop:[14, 61, 126]};
+  const NIGHT = {bg:[8, 26, 54], zlo:[10, 31, 62], zhi:[32, 84, 150], st:[38, 66, 110], busy:[72, 112, 170], label:[166, 191, 226], halo:[8, 26, 54], ink:[230, 239, 251], drop:[143, 205, 255]};
+  const mix = (a, b, k) => a.map((c, i) => Math.round(c + (b[i] - c) * k)), rgb = a => "rgb(" + a.join(",") + ")";
+  function theme(){ const o = {}; for (const k in DAY) o[k] = mix(DAY[k], NIGHT[k], nightK); return o; }
   const sx = x => (x - v.ox) * v.s, sy = y => H - (y - v.oy) * v.s;
-  function fitBox(x0, y0, x1, y1, pad = 24){ const s = Math.min((W - 2 * pad) / (x1 - x0), (H - 2 * pad) / (y1 - y0)); v = {s, ox:x0 - (W / s - (x1 - x0)) / 2, oy:y0 - (H / s - (y1 - y0)) / 2}; redraw(true); }
+  /* Room taken by the floating step panel and key, so the city is fitted into the clear part of the map. */
+  function insets(){ const r = $("dock"); if (getComputedStyle(r).position !== "absolute" || W < 760) return {l:18, t:18, r:18, b:36}; return {l:r.offsetWidth + 36, t:22, r:22, b:44}; }
+  function boxView(x0, y0, x1, y1){ const n = insets(), aw = W - n.l - n.r, ah = H - n.t - n.b, s = Math.min(aw / (x1 - x0), ah / (y1 - y0)); return {s, ox:(x0 + x1) / 2 - (n.l + aw / 2) / s, oy:(y0 + y1) / 2 - (H - n.t - ah / 2) / s}; }
+  function fitBox(x0, y0, x1, y1){ v = boxView(x0, y0, x1, y1); redraw(true); }
   const fit = () => fitBox(0, 0, maxX, maxY);
   function resize(){ dpr = window.devicePixelRatio || 1; W = box.clientWidth; H = box.clientHeight; for (const c of [cv, base]){ c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); } fit(); }
-  const shade = t => { t = Math.max(0, Math.min(1, t)); const a = [255, 255, 255], b = [132, 185, 243]; return "rgb(" + a.map((c, i) => Math.round(c + (b[i] - c) * t)).join(",") + ")"; };
+  function tween(to, ms, cb){
+    cancelAnimationFrame(tw); const f0 = {...v}, k0 = nightK, t0 = performance.now(), cx0 = f0.ox + W / (2 * f0.s), cy0 = f0.oy + H / (2 * f0.s), cx1 = to.v.ox + W / (2 * to.v.s), cy1 = to.v.oy + H / (2 * to.v.s);
+    if (REDUCED.matches || ms <= 0){ v = {...to.v}; nightK = to.k; redraw(true); if (cb) cb(); return; }
+    const f = now => { const u = Math.min(1, (now - t0) / ms), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, s = f0.s * Math.pow(to.v.s / f0.s, e);
+      v = {s, ox:cx0 + (cx1 - cx0) * e - W / (2 * s), oy:cy0 + (cy1 - cy0) * e - H / (2 * s)}; nightK = k0 + (to.k - k0) * e; redraw(true); if (u < 1) tw = requestAnimationFrame(f); else if (cb) cb(); };
+    tw = requestAnimationFrame(f);
+  }
   function drawBase(){
-    const c = bctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = "#fff"; c.fillRect(0, 0, W, H);
+    T = theme(); const c = bctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = rgb(T.bg); c.fillRect(0, 0, W, H);
     if (st){ const L = layerInfo(), vals = L.vals, top = L.top;
-      ATL.zones.forEach((z, i) => { c.fillStyle = shade(vals[i] / top); c.fillRect(sx(z.col * cell) + 1, sy((z.row + 1) * cell) + 1, cell * v.s - 2, cell * v.s - 2); }); }
+      ATL.zones.forEach((z, i) => { c.fillStyle = rgb(mix(T.zlo, T.zhi, Math.max(0, Math.min(1, vals[i] / top)))); c.fillRect(sx(z.col * cell) + 1, sy((z.row + 1) * cell) + 1, cell * v.s - 2, cell * v.s - 2); }); }
     for (const pass of [0, 1]){ c.beginPath();
       for (let e = 0; e < ATL.ea.length; e++){ if (((ATL.ef[e] >> 2) & 1) !== pass) continue; const a = ATL.ea[e], b = ATL.eb[e]; c.moveTo(sx(X[a]), sy(Y[a])); c.lineTo(sx(X[b]), sy(Y[b])); }
-      c.strokeStyle = pass ? "#5f86b8" : "#9db4d1"; c.lineWidth = pass ? Math.min(3, Math.max(1.1, v.s / 26)) : Math.min(1.6, Math.max(0.5, v.s / 60)); c.stroke(); }
-    if (v.s > 34){ c.fillStyle = INK2; c.font = "500 11px IBM Plex Sans, sans-serif"; c.textAlign = "center"; const seen = new Set();
-      for (const h of ATL.hoods){ if (seen.has(h.name)) continue; seen.add(h.name); const px = sx(h.x), py = sy(h.y); if (px > 0 && px < W && py > 0 && py < H){ c.strokeStyle = "#fff"; c.lineWidth = 3; c.strokeText(h.name, px, py); c.fillText(h.name, px, py); } } }
+      c.strokeStyle = rgb(pass ? T.busy : T.st); c.lineWidth = pass ? Math.min(3, Math.max(1.1, v.s / 26)) : Math.min(1.6, Math.max(0.5, v.s / 60)); c.stroke(); }
+    if (v.s > (nightK > 0.5 ? 80 : 34)){ c.fillStyle = rgb(T.label); c.font = "500 12px IBM Plex Sans, sans-serif"; c.textAlign = "center"; const seen = new Set();
+      for (const h of ATL.hoods){ if (seen.has(h.name)) continue; seen.add(h.name); const px = sx(h.x), py = sy(h.y); if (px > 0 && px < W && py > 0 && py < H){ c.strokeStyle = rgb(T.halo); c.lineWidth = 3; c.strokeText(h.name, px, py); c.fillText(h.name, px, py); } } }
   }
   function leg(c, nodes, off){ c.beginPath();
     for (let i = 0; i < nodes.length - 1; i++){ const ax = sx(X[nodes[i]]), ay = sy(Y[nodes[i]]), bx = sx(X[nodes[i + 1]]), by = sy(Y[nodes[i + 1]]), d = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / d * off, ny = (bx - ax) / d * off; c.moveTo(ax + nx, ay + ny); c.lineTo(bx + nx, by + ny); }
     c.stroke(); }
-  function marker(c, x, y, col, label, diamond){ c.save(); c.translate(x, y); if (diamond) c.rotate(Math.PI / 4); c.fillStyle = col; c.strokeStyle = "#fff"; c.lineWidth = 2; const r = diamond ? 8 : 9;
+  function marker(c, x, y, col, label, diamond){ c.save(); c.translate(x, y); if (diamond) c.rotate(Math.PI / 4); c.fillStyle = col; c.strokeStyle = rgb(T.halo); c.lineWidth = 2; const r = diamond ? 9 : 10;
     c.beginPath(); if (diamond) c.rect(-r, -r, 2 * r, 2 * r); else c.arc(0, 0, r, 0, 7); c.fill(); c.stroke(); c.restore();
-    c.fillStyle = "#fff"; c.font = "600 11px IBM Plex Sans, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(label, x, y + 0.5); c.textBaseline = "alphabetic"; }
+    c.fillStyle = "#fff"; c.font = "600 12px IBM Plex Sans, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(label, x, y + 0.5); c.textBaseline = "alphabetic"; }
+  function drop(c, x, y, r){ c.beginPath(); c.moveTo(x, y - r * 1.5); c.quadraticCurveTo(x + r * 1.15, y, x, y + r * 0.7); c.quadraticCurveTo(x - r * 1.15, y, x, y - r * 1.5); c.fill(); c.stroke(); }
   function draw(){
-    if (!W || !H || !base.width || !base.height) return;
+    if (!W || !H || !base.width || !base.height) return; if (!T) T = theme();
     const c = ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(base, 0, 0); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const off = Math.min(3, Math.max(0.6, v.s / 60));
+    const off = Math.min(3, Math.max(0.6, v.s / 60)), playing = playT !== null, now = performance.now();
     if (view){
       for (const zid in view.closed){ const z = ATL.zones[zoneIndex[zid]]; if (!z) continue; const x = sx(z.col * cell), y = sy((z.row + 1) * cell), w = cell * v.s;
         c.strokeStyle = CRIT; c.lineWidth = 2; c.strokeRect(x + 2, y + 2, w - 4, w - 4); c.beginPath(); c.moveTo(x + 6, y + 6); c.lineTo(x + w - 6, y + w - 6); c.moveTo(x + w - 6, y + 6); c.lineTo(x + 6, y + w - 6); c.stroke(); }
-      for (const e of (view.plan.excluded || []).slice(0, 80)){ const z = ATL.zones[zoneIndex[e.zone]]; if (!z) continue; c.setLineDash([4, 4]); c.strokeStyle = INK2; c.lineWidth = 1.2; c.strokeRect(sx(z.col * cell) + 3, sy((z.row + 1) * cell) + 3, cell * v.s - 6, cell * v.s - 6); c.setLineDash([]); }
-      for (const car of view.plan.cars){ const col = CARS[(car.car - 1) % CARS.length];
-        c.strokeStyle = col; c.globalAlpha = 0.55; c.lineWidth = 1.2; c.setLineDash([5, 4]); for (const l of car.legs) if (l.kind === "dead") leg(c, l.nodes, off);
-        c.setLineDash([]); c.globalAlpha = 1; c.lineWidth = Math.min(2.4, Math.max(1.4, v.s / 40)); for (const l of car.legs) if (l.kind === "scan") leg(c, l.nodes, off); }
-      for (const car of view.plan.cars){ const col = CARS[(car.car - 1) % CARS.length];
+      for (const e of (view.plan.excluded || []).slice(0, 80)){ const z = ATL.zones[zoneIndex[e.zone]]; if (!z) continue; c.setLineDash([4, 4]); c.strokeStyle = rgb(T.label); c.lineWidth = 1.2; c.strokeRect(sx(z.col * cell) + 3, sy((z.row + 1) * cell) + 3, cell * v.s - 6, cell * v.s - 6); c.setLineDash([]); }
+      /* While the clock runs the planned route is drawn faint and the part already driven is drawn bright. */
+      for (const car of view.plan.cars){ const col = carCol(car.car);
+        c.strokeStyle = col; c.globalAlpha = playing ? 0.3 : 0.55; c.lineWidth = 1.2; c.setLineDash([5, 4]); for (const l of car.legs) if (l.kind === "dead") leg(c, l.nodes, off);
+        c.setLineDash([]); c.globalAlpha = playing ? 0.34 : 1; c.lineWidth = Math.min(2.6, Math.max(1.5, v.s / 40)); for (const l of car.legs) if (l.kind === "scan") leg(c, l.nodes, off); c.globalAlpha = 1; }
+      if (playing) for (const tr of tracks){ let i = 0; while (i < tr.t.length - 1 && tr.t[i + 1] < playT) i++; const j = Math.min(i + 1, tr.t.length - 1), f = tr.t[j] > tr.t[i] ? Math.min(1, Math.max(0, (playT - tr.t[i]) / (tr.t[j] - tr.t[i]))) : 0;
+        tr.px = sx(X[tr.n[i]] + (X[tr.n[j]] - X[tr.n[i]]) * f); tr.py = sy(Y[tr.n[i]] + (Y[tr.n[j]] - Y[tr.n[i]]) * f);
+        c.strokeStyle = tr.col; c.lineWidth = Math.min(3.6, Math.max(2.2, v.s / 30)); c.lineJoin = "round"; c.lineCap = "round"; c.beginPath(); c.moveTo(sx(X[tr.n[0]]), sy(Y[tr.n[0]])); for (let k = 1; k <= i; k++) c.lineTo(sx(X[tr.n[k]]), sy(Y[tr.n[k]])); c.lineTo(tr.px, tr.py); c.stroke(); c.lineCap = "butt"; }
+      for (const car of view.plan.cars){ const col = carCol(car.car);
         car.stops.forEach((s, k) => { const z = ATL.zones[zoneIndex[s.zone]]; let x = sx((z.col + 0.5) * cell), y = sy((z.row + 0.5) * cell);
           if (s.mode === "active" && s._spot !== undefined){ x = sx(X[s._spot]); y = sy(Y[s._spot]); } marker(c, x, y, col, String(k + 1), s.mode === "active"); }); }
     }
-    if (selZone && zoneIndex[selZone] !== undefined){ const z = ATL.zones[zoneIndex[selZone]]; c.strokeStyle = INK; c.lineWidth = 2.5; c.strokeRect(sx(z.col * cell) + 1, sy((z.row + 1) * cell) + 1, cell * v.s - 2, cell * v.s - 2); }
-    if (st) for (const f of st.found){ const x = sx(X[f.node]), y = sy(Y[f.node]); c.fillStyle = "#0e3d7e"; c.strokeStyle = "#fff"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, y - 8); c.quadraticCurveTo(x + 6, y, x, y + 4); c.quadraticCurveTo(x - 6, y, x, y - 8); c.fill(); c.stroke(); }
-    const dx = sx(X[AquiraSim.DEPOT]), dy = sy(Y[AquiraSim.DEPOT]); c.fillStyle = INK; c.strokeStyle = "#fff"; c.lineWidth = 2; c.beginPath();
-    for (let i = 0; i < 10; i++){ const r = i % 2 ? 4.5 : 10, a = -Math.PI / 2 + i * Math.PI / 5; c[i ? "lineTo" : "moveTo"](dx + r * Math.cos(a), dy + r * Math.sin(a)); } c.closePath(); c.fill(); c.stroke();
-    if (playT !== null) for (const tr of tracks){ let i = 0; while (i < tr.t.length - 1 && tr.t[i + 1] < playT) i++; const j = Math.min(i + 1, tr.t.length - 1), f = tr.t[j] > tr.t[i] ? Math.min(1, Math.max(0, (playT - tr.t[i]) / (tr.t[j] - tr.t[i]))) : 0;
-      const x = sx(X[tr.n[i]] + (X[tr.n[j]] - X[tr.n[i]]) * f), y = sy(Y[tr.n[i]] + (Y[tr.n[j]] - Y[tr.n[i]]) * f); c.fillStyle = "#fff"; c.strokeStyle = tr.col; c.lineWidth = 4; c.beginPath(); c.arc(x, y, 8, 0, 7); c.fill(); c.stroke();
-      c.fillStyle = INK; c.font = "600 10px IBM Plex Sans, sans-serif"; c.textAlign = "center"; c.fillText(String(tr.car), x, y + 3.5); }
-    const km = [0.5, 1, 2, 5].find(k => k * v.s > 60) || 5; c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(14, H - 14); c.lineTo(14 + km * v.s, H - 14); c.stroke(); c.fillStyle = INK; c.font = "11px IBM Plex Sans, sans-serif"; c.textAlign = "left"; c.fillText(km + " km", 14, H - 20);
+    if (selZone && zoneIndex[selZone] !== undefined){ const z = ATL.zones[zoneIndex[selZone]]; c.strokeStyle = rgb(T.ink); c.lineWidth = 2.5; c.strokeRect(sx(z.col * cell) + 1, sy((z.row + 1) * cell) + 1, cell * v.s - 2, cell * v.s - 2); }
+    for (const p of pulses){ const a = (now - p.at) / 1800; if (a < 0 || a > 1) continue; const x = sx(X[p.node]), y = sy(Y[p.node]);
+      for (const d of [0, 0.25]){ const u = a - d; if (u < 0) continue; c.strokeStyle = "rgba(143,205,255," + (0.9 * (1 - u)).toFixed(3) + ")"; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 10 + 54 * u, 0, 7); c.stroke(); } }
+    if (st) for (const f of st.found){ const ht = hidden.get(f.node + "/" + f.day); if (ht !== undefined && playing && playT < ht) continue;
+      c.fillStyle = rgb(T.drop); c.strokeStyle = rgb(T.halo); c.lineWidth = 1.5; drop(c, sx(X[f.node]), sy(Y[f.node]), ht !== undefined && playing ? 8 : 6.5); }
+    const dx = sx(X[AquiraSim.DEPOT]), dy = sy(Y[AquiraSim.DEPOT]); c.fillStyle = rgb(T.ink); c.strokeStyle = rgb(T.halo); c.lineWidth = 2; c.beginPath();
+    for (let i = 0; i < 10; i++){ const r = i % 2 ? 5 : 11, a = -Math.PI / 2 + i * Math.PI / 5; c[i ? "lineTo" : "moveTo"](dx + r * Math.cos(a), dy + r * Math.sin(a)); } c.closePath(); c.fill(); c.stroke();
+    if (playing) for (const tr of tracks){ if (tr.px === undefined) continue; c.fillStyle = tr.col; c.globalAlpha = 0.3; c.beginPath(); c.arc(tr.px, tr.py, 24, 0, 7); c.fill(); c.globalAlpha = 1;
+      c.fillStyle = "#fff"; c.strokeStyle = tr.col; c.lineWidth = 5; c.beginPath(); c.arc(tr.px, tr.py, 10, 0, 7); c.fill(); c.stroke();
+      c.font = "600 14px IBM Plex Sans, sans-serif"; c.textAlign = "left"; c.lineJoin = "round"; c.strokeStyle = rgb(T.halo); c.lineWidth = 4; c.strokeText("Car " + tr.car, tr.px + 18, tr.py + 5); c.fillStyle = rgb(T.ink); c.fillText("Car " + tr.car, tr.px + 18, tr.py + 5); }
+    const n = insets(), km = [0.5, 1, 2, 5].find(k => k * v.s > 60) || 5; c.strokeStyle = rgb(T.ink); c.lineWidth = 2; c.beginPath(); c.moveTo(n.l, H - 14); c.lineTo(n.l + km * v.s, H - 14); c.stroke(); c.fillStyle = rgb(T.ink); c.font = "12px IBM Plex Sans, sans-serif"; c.textAlign = "left"; c.fillText(km + " km", n.l, H - 20);
   }
   let zoneIndex = {};
   function redraw(full){ if (full) drawBase(); draw(); }
@@ -365,14 +643,16 @@ const MAP = (function(){
     const q = zones[i], stop = view && view.plan.cars.flatMap(c => c.stops.map((s, k) => ({...s, car:c.car, k}))).find(s => s.zone === q.zone);
     tip.innerHTML = "<b>" + esc(q.zone) + "</b> · " + esc(q.neighbourhood) + "<br>" + esc(q.landmark) + "<br>" + esc(q.street_km) + " km of street, " + esc(q.material) + ", " + esc(q.age) + " yrs<br>" + esc(q.ground) + (q.busy ? ", busy corridors" : "") +
       "<br>" + (view ? "Chance of an unfound leak: " + view.p_leak[i].toFixed(2) : "Days since last scan: " + st.days_since[i]) + (stop ? "<br>Car " + stop.car + ", stop " + (stop.k + 1) + ": " + esc(stop.eta) + " to " + esc(stop.leaves) + " (" + esc(stop.mode) + ")" : "") + (view && q.zone in view.closed ? "<br><b>Closed tonight</b>" : "");
-    tip.style.display = "block"; tip.style.left = Math.min(W - 270, e.clientX - r.left + 14) + "px"; tip.style.top = Math.min(H - 130, e.clientY - r.top + 14) + "px"; });
+    tip.style.display = "block"; tip.style.left = Math.min(W - 270, e.clientX - r.left + 14) + "px"; tip.style.top = Math.min(H - 140, e.clientY - r.top + 14) + "px"; });
   const up = e => { ptrs.delete(e.pointerId); pinch = 0; box.style.cursor = "grab";
     if (downAt && e.type === "pointerup" && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 5){ const r = box.getBoundingClientRect(), wx = v.ox + (e.clientX - r.left) / v.s, wy = v.oy + (H - (e.clientY - r.top)) / v.s, i = cellIdx[Math.floor(wy / cell) + "," + Math.floor(wx / cell)]; if (i !== undefined && zones[i]) selectZone(zones[i].zone); }
     downAt = null; };
   box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up); box.addEventListener("pointerleave", () => { tip.style.display = "none"; });
   $("z-fit").addEventListener("click", fit); $("z-in").addEventListener("click", () => zoomAt(W / 2, H / 2, 1.5)); $("z-out").addEventListener("click", () => zoomAt(W / 2, H / 2, 1 / 1.5));
   window.addEventListener("resize", resize);
-  function focusCar(car){ let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const l of car.legs) for (const n of l.nodes){ x0 = Math.min(x0, X[n]); x1 = Math.max(x1, X[n]); y0 = Math.min(y0, Y[n]); y1 = Math.max(y1, Y[n]); } if (x1 > x0) fitBox(x0, y0, x1, y1, 30); }
+  if (window.ResizeObserver) new ResizeObserver(() => { if (box.clientWidth !== W || box.clientHeight !== H) resize(); }).observe(box);      // the map box also changes size when panels around it do
+  function carBox(cars){ let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const car of cars) for (const l of car.legs) for (const n of l.nodes){ x0 = Math.min(x0, X[n]); x1 = Math.max(x1, X[n]); y0 = Math.min(y0, Y[n]); y1 = Math.max(y1, Y[n]); } const p = cell * 0.35; return x1 > x0 ? [x0 - p, y0 - p, x1 + p, y1 + p] : null; }
+  function focusCar(car){ const b = carBox([car]); if (b) fitBox(...b); }
   function setPlan(){
     zoneIndex = Object.fromEntries(zones.map((q, i) => [q.zone, i])); tracks = []; stop();
     const F = AquiraSim.CFG.fleet;
@@ -380,54 +660,80 @@ const MAP = (function(){
       for (const l of car.legs){ if (l.kind === "scan" && l.stop !== si && l.stop >= 0){ si = l.stop; now = Math.max(now, car.stops[si]._arrive); }
         const sp = l.kind === "scan" ? F.scan_kmh : F.travel_kmh;
         for (let i = 0; i < l.nodes.length; i++){ if (i){ now += Math.hypot(X[l.nodes[i]] - X[l.nodes[i - 1]], Y[l.nodes[i]] - Y[l.nodes[i - 1]]) / sp; } n.push(l.nodes[i]); t.push(now); } }
-      if (n.length) tracks.push({car:car.car, col:CARS[(car.car - 1) % CARS.length], n, t, end:Math.max(car.hours, now)}); }
-    $("carbtns").innerHTML = view ? view.plan.cars.map(c => '<button class="btn sm" data-car="' + c.car + '">Car ' + c.car + "</button>").join(" ") : "";
+      if (n.length) tracks.push({car:car.car, col:carCol(car.car), n, t, end:Math.max(car.hours, now)}); }
+    $("carbtns").innerHTML = view ? "<span>Zoom to</span>" + view.plan.cars.map(c => '<button class="btn sm" data-car="' + c.car + '" title="Zoom to the route of car ' + c.car + '. Zoomed in, each street is driven once in each direction, offset to the right-hand side of travel."><i class="sw" style="background:' + carCol(c.car) + '"></i>Car ' + c.car + "</button>").join("") : "";
     $("carbtns").querySelectorAll("button").forEach(b => b.addEventListener("click", () => focusCar(view.plan.cars.find(c => c.car === +b.dataset.car))));
-    const L = st ? layerInfo() : null;
-    $("legend").innerHTML = (L ? '<span>' + L.label + ': ' + L.lo + '<span class="ramp"></span>' + L.hi + '</span>' : '') + (view ? view.plan.cars.map(c => '<span><i style="border-color:' + CARS[(c.car - 1) % CARS.length] + '"></i>Car ' + c.car + " scanning</span>").join("") + '<span><i class="dash" style="border-color:' + INK2 + '"></i>Driving between jobs</span><span>◆ Targeted scan</span><span>● Full zone scan</span><span style="color:' + CRIT + '">☒ Closed</span>' : "") +
-      '<span>★ Depot</span><span><i style="border-color:#5f86b8"></i>Busy corridor (estimated)</span><span>Drop: leak found</span>';
+    const L = st ? layerInfo() : null, k = (sym, text, wide) => '<span class="k' + (wide ? " wide" : "") + '">' + sym + "<span>" + text + "</span></span>";
+    $("legend").innerHTML = (L ? '<span class="k wide"><span>' + L.label + ": " + L.lo + '</span><span class="ramp"></span><span>' + L.hi + "</span></span>" : "") +
+      (view ? view.plan.cars.map(c => k('<i class="ln" style="border-color:' + carCol(c.car) + '"></i>', "Car " + c.car + " scanning")).join("") + k('<i class="ln dash" style="border-color:' + INK2 + '"></i>', "Between jobs") + k('<i class="sh dia"></i>', "Targeted scan") + k('<i class="sh dot"></i>', "Full zone scan") + k('<i class="sh box"></i>', "Closed") : "") +
+      k('<i class="sh star"></i>', "Depot") + k('<i class="sh drop"></i>', "Leak found") + k('<i class="ln" style="border-color:#5f86b8"></i>', "Busy corridor (estimated)", true);
     redraw(true);
   }
-  function stop(){ cancelAnimationFrame(raf); playT = null; $("play").textContent = "Play the night"; $("clock").textContent = "21:00"; }
-  function play(){ if (playT !== null){ stop(); draw(); return; } if (!tracks.length) return;
-    const end = Math.max(...tracks.map(t => t.end)), t0 = performance.now(), dur = 30000; $("play").textContent = "Stop";
-    const step = now => { playT = Math.min(end, (now - t0) / dur * end); const h = 21 + playT; $("clock").textContent = String(Math.floor(h) % 24).padStart(2, "0") + ":" + String(Math.floor(h % 1 * 60)).padStart(2, "0"); draw(); if (playT < end) raf = requestAnimationFrame(step); else { stop(); draw(); } };
-    raf = requestAnimationFrame(step); }
-  $("play").addEventListener("click", play);
-  return {resize, setPlan, redraw};
+  const clockText = h => String(Math.floor(21 + h) % 24).padStart(2, "0") + ":" + String(Math.floor((21 + h) % 1 * 60)).padStart(2, "0");
+  /* Ends whatever is playing. A night that is being run calls back so the page can show the morning report. */
+  function stop(cancelled){
+    if (playT === null) return; cancelAnimationFrame(raf); clearTimeout(holdT); playT = null; const o = run; run = null; hidden.clear(); pulses = []; for (const tr of tracks) tr.px = undefined;
+    stage.dataset.clock = "0"; $("clock").textContent = "21:00"; $("tlfill").style.width = "0";
+    tween({v:v0 || v, k:0}, 650);
+    if (o && o.onEnd) o.onEnd(!!cancelled); else { syncState(); draw(); }
+  }
+  /* o.ms: how long the night takes on screen. o.finds: leaks confirmed tonight, shown when a car reaches them. */
+  function start(o){
+    if (playT !== null) stop(); if (!tracks.length){ if (o.onEnd) o.onEnd(false); return; }
+    run = o; endT = Math.max(...tracks.map(t => t.end)); evI = 0; pulses = []; hidden.clear(); v0 = {...v}; playT = 0;
+    o.events = (o.finds || []).map(f => { let best = Infinity, bt = endT, car = null;
+      for (const tr of tracks) for (let k = 0; k < tr.n.length; k++){ const d = (X[tr.n[k]] - X[f.node]) ** 2 + (Y[tr.n[k]] - Y[f.node]) ** 2; if (d < best - 1e-9){ best = d; bt = tr.t[k]; car = tr.car; } }
+      if (best > (cell * 0.75) ** 2){ bt = endT * 0.985; car = null; } bt = Math.min(bt, endT); hidden.set(f.node + "/" + f.day, bt); return {t:bt, car, f}; }).sort((a, b) => a.t - b.t);
+    stage.dataset.clock = "1"; $("nightlabel").textContent = o.label; $("ticker").innerHTML = ""; $("clock").textContent = "21:00"; $("tlfill").style.width = "0";
+    $("ncount").innerHTML = o.finds ? "<b>0</b>leaks confirmed so far" : "A preview of the routes. What the scans find is only known once the night is run.";
+    syncState(); if (getComputedStyle($("dock")).position !== "absolute") $("rail").scrollIntoView({behavior:REDUCED.matches ? "auto" : "smooth", block:"start"});      // on a phone, bring the clock and the map into view
+    const b = carBox(view.plan.cars), dn = AquiraSim.DEPOT, to = b ? boxView(Math.min(b[0], X[dn]), Math.min(b[1], Y[dn]), Math.max(b[2], X[dn]), Math.max(b[3], Y[dn])) : v;
+    tween({v:to, k:1}, 800, () => { const t0 = performance.now();
+      const step = now => { if (playT === null) return; playT = Math.min(endT, (now - t0) / o.ms * endT); $("clock").textContent = clockText(playT); $("tlfill").style.width = Math.min(100, playT / 9 * 100).toFixed(2) + "%";
+        while (evI < o.events.length && o.events[evI].t <= playT){ const ev = o.events[evI++], q = zones[zoneIndex[ev.f.zone]], li = document.createElement("li"); pulses.push({node:ev.f.node, at:now});
+          li.innerHTML = "<time>" + clockText(ev.t) + '</time><i class="sw" style="background:' + (ev.car ? carCol(ev.car) : "#fff") + '"></i><span>' + esc(ev.f.size.charAt(0).toUpperCase() + ev.f.size.slice(1)) + " leak in " + esc(ev.f.zone) + (q ? ", " + esc(q.neighbourhood) : "") + "</span>"; li.title = (ev.car ? "Confirmed on the route of car " + ev.car : "Confirmed tonight");
+          const tk = $("ticker"); tk.appendChild(li); while (tk.children.length > 4) tk.firstElementChild.remove(); $("ncount").innerHTML = "<b>" + evI + "</b>leak" + (evI === 1 ? "" : "s") + " confirmed so far"; }
+        draw(); if (playT < endT) raf = requestAnimationFrame(step); else holdT = setTimeout(() => stop(), o.finds ? 1400 : 300); };
+      raf = requestAnimationFrame(step); });
+  }
+  $("play").addEventListener("click", () => { if (playT !== null) stop(); else if (view && !night) start({ms:20000, label:"Preview of night " + st.day}); });
+  return {resize, setPlan, redraw, start, stop, playing:() => playT !== null};
 })();
 
 /* ------------------------------------------------------------------ trend chart */
 const CHART = (function(){
   const cv = $("chart"), box = $("chartbox"), ctx = cv.getContext("2d"), tip = $("ctip"); let W = 0, H = 0, geo = null;
+  const shown = () => !st ? [] : night ? st.series.filter(p => p.night < night.day) : st.series;      // a night in progress is not plotted until its report
   function draw(hover){
     const dpr = window.devicePixelRatio || 1; W = box.clientWidth; H = box.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     const c = ctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
-    const s = st ? st.series : [], L = 36, R = 118, T = 10, B = 28, n = Math.max(st ? st.days : 30, 1), top = Math.max(10, ...s.flatMap(p => SERIES.map(k => p[k[0]].found))) * 1.08;
+    const s = shown(), L = 40, R = W < 520 ? 132 : 158, T = 12, B = 32, n = Math.max(st ? st.days : 30, 1), top = Math.max(10, ...s.flatMap(p => SERIES.map(k => p[k[0]].found))) * 1.08;
     const x = d => L + (W - L - R) * d / n, y = v => H - B - (H - T - B) * v / top; geo = {x, n, L, R};
-    c.font = "11px IBM Plex Sans, sans-serif"; c.fillStyle = INK2; c.strokeStyle = "#e3ecf8"; c.lineWidth = 1; c.textAlign = "right"; c.textBaseline = "middle";
-    const stepY = top > 60 ? 20 : top > 24 ? 10 : 5; for (let v = 0; v <= top; v += stepY){ c.beginPath(); c.moveTo(L, y(v)); c.lineTo(W - R, y(v)); c.stroke(); c.fillText(String(v), L - 6, y(v)); }
-    c.textAlign = "center"; c.textBaseline = "alphabetic"; for (let d = 0; d <= n; d += 5) c.fillText(d ? "Night " + d : "Start", x(d), H - 8);
-    if (!s.length){ c.fillStyle = INK2; c.textAlign = "center"; c.font = "13px IBM Plex Sans, sans-serif"; c.fillText("Approve a night to start the comparison.", L + (W - L - R) / 2, T + (H - T - B) / 2); return; }
+    c.font = "13px IBM Plex Sans, sans-serif"; c.fillStyle = INK2; c.strokeStyle = "#e3ecf8"; c.lineWidth = 1; c.textAlign = "right"; c.textBaseline = "middle";
+    const stepY = top > 60 ? 20 : top > 24 ? 10 : 5; for (let v = 0; v <= top; v += stepY){ c.beginPath(); c.moveTo(L, y(v)); c.lineTo(W - R, y(v)); c.stroke(); c.fillText(String(v), L - 8, y(v)); }
+    c.textAlign = "center"; c.textBaseline = "alphabetic"; for (let d = 0; d <= n; d += (W < 520 ? 10 : 5)) c.fillText(d ? "Night " + d : "Start", x(d), H - 9);
+    if (!s.length){ c.fillStyle = INK2; c.textAlign = "center"; c.font = "15px IBM Plex Sans, sans-serif"; c.fillText("Approve a night to start the comparison.", L + (W - L - R) / 2, T + (H - T - B) / 2); return; }
     const ends = [];
-    for (const [key, name, col] of [...SERIES].reverse()){ c.strokeStyle = col; c.lineWidth = key === "you" ? 3 : 2; c.lineJoin = "round"; c.beginPath(); c.moveTo(x(0), y(0)); s.forEach(p => c.lineTo(x(p.night), y(p[key].found))); c.stroke();
-      const last = s[s.length - 1]; c.fillStyle = col; c.beginPath(); c.arc(x(last.night), y(last[key].found), key === "you" ? 4.5 : 3.5, 0, 7); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 2; c.stroke(); ends.push({name, col, v:last[key].found, y:y(last[key].found)}); }
-    ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;          // direct labels, kept apart
-    const lx = x(s[s.length - 1].night) + 10; c.textAlign = "left"; c.textBaseline = "middle"; c.font = "12px IBM Plex Sans, sans-serif";
-    for (const e of ends){ c.fillStyle = e.col; c.fillRect(Math.min(lx, W - R + 6), e.y - 4, 8, 8); c.fillStyle = INK; c.fillText(e.name + " " + e.v, Math.min(lx, W - R + 6) + 12, e.y); }
+    for (const [key, name, col] of [...SERIES].reverse()){ c.strokeStyle = col; c.lineWidth = key === "you" ? 4 : 2; c.lineJoin = "round"; c.beginPath(); c.moveTo(x(0), y(0)); s.forEach(p => c.lineTo(x(p.night), y(p[key].found))); c.stroke();
+      const last = s[s.length - 1]; c.fillStyle = col; c.beginPath(); c.arc(x(last.night), y(last[key].found), key === "you" ? 5.5 : 3.5, 0, 7); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 2; c.stroke(); ends.push({key, name, col, v:last[key].found, y:y(last[key].found)}); }
+    ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 17) ends[i].y = ends[i - 1].y + 17;          // direct labels, kept apart
+    const lx = x(s[s.length - 1].night) + 12; c.textAlign = "left"; c.textBaseline = "middle";
+    for (const e of ends){ c.font = (e.key === "you" ? "600 " : "") + "13px IBM Plex Sans, sans-serif"; c.fillStyle = e.col; c.fillRect(Math.min(lx, W - R + 6), e.y - 5, 10, 10); c.fillStyle = INK; c.fillText(e.name + " " + e.v, Math.min(lx, W - R + 6) + 15, e.y); }
     if (hover){ c.strokeStyle = INK2; c.lineWidth = 1; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(x(hover.night), T); c.lineTo(x(hover.night), H - B); c.stroke(); c.setLineDash([]); }
   }
-  box.addEventListener("pointermove", e => { if (!st || !st.series.length || !geo) return; const r = box.getBoundingClientRect(), d = Math.round((e.clientX - r.left - geo.L) / (W - geo.L - geo.R) * geo.n), p = st.series.find(q => q.night === d);
+  box.addEventListener("pointermove", e => { const s = shown(); if (!s.length || !geo) return; const r = box.getBoundingClientRect(), d = Math.round((e.clientX - r.left - geo.L) / (W - geo.L - geo.R) * geo.n), p = s.find(q => q.night === d);
     if (!p){ tip.style.display = "none"; draw(); return; } draw(p);
     tip.innerHTML = "<b>Night " + p.night + "</b><br>" + SERIES.map(k => esc(k[1]) + ": " + p[k[0]].found + " found, " + num(p[k[0]].leak_days) + " leak-days").join("<br>");
-    tip.style.display = "block"; tip.style.left = Math.min(W - 250, Math.max(4, e.clientX - r.left + 12)) + "px"; tip.style.top = "12px"; });
+    tip.style.display = "block"; tip.style.left = Math.min(W - 270, Math.max(4, e.clientX - r.left + 12)) + "px"; tip.style.top = "12px"; });
   box.addEventListener("pointerleave", () => { tip.style.display = "none"; draw(); });
   window.addEventListener("resize", () => draw());
   return {draw};
 })();
 
 /* ------------------------------------------------------------------ panels */
+/* Same figures as before. Leaks found leads, as bars for this session and the three baselines; the rest follow quietly. */
 function renderTiles(){
+  if (night) return;
   const m = st && st.metrics, b = st && st.baselines, rot = b && b.rotation, cost = Math.max(0, Number($("cost").value) || 0), sign = x => (x > 0 ? "+" : "") + num(x);
   const saved = m ? rot.water_lost_m3 - m.water_lost_m3 : 0, dead = m && m.scan_km ? Math.round(100 * m.deadhead_km / (m.scan_km + m.deadhead_km)) : 0;
   const t = [["Nights run", st ? st.nights : 0, "of " + (st ? st.days : 30)],
@@ -436,7 +742,12 @@ function renderTiles(){
     ["Water saved", num(saved) + " m³", m ? "about $" + num(saved * cost) + " against fixed rotation" : "against fixed rotation"],
     ["False crew visits", m ? m.false_crew_visits : 0, m ? "fixed rotation: " + rot.false_crew_visits : ""],
     ["Street scanned", (m ? num(m.scan_km) : 0) + " km", m ? dead + "% of all driving is between jobs" : ""]];
-  $("tiles").innerHTML = t.map(x => '<div class="tile"><span>' + esc(x[0]) + "</span><b>" + esc(x[1]) + "</b><small>" + (esc(x[2]) || "&nbsp;") + "</small></div>").join("");
+  const val = k => !m ? 0 : k === "you" ? m.leaks_found : b[k].leaks_found, top = Math.max(1, ...SERIES.map(k => val(k[0]))), lead = t[1];
+  $("tiles").innerHTML = '<div class="hl"><b>' + esc(lead[1]) + "</b><span>" + esc(lead[0].toLowerCase()) + " in this session</span><small>" + esc(lead[2]) + "</small></div>" +
+    '<div class="bars" role="img" aria-label="Leaks found so far: ' + SERIES.map(k => esc(k[1]) + " " + val(k[0])).join(", ") + '">' + SERIES.map(k => '<span class="' + (k[0] === "you" ? "you" : "") + '">' + esc(k[1]) + '</span><span class="track"><i data-k="' + k[0] + '" style="background:' + k[2] + ";width:" + (prevBars[k[0]] || 0) + '%"></i></span><span class="v">' + val(k[0]) + "</span>").join("") + "</div>" +
+    '<dl class="stats">' + t.filter((x, i) => i !== 1).map(x => "<div><dt>" + esc(x[0]) + "</dt><dd><b>" + esc(x[1]) + "</b><small>" + (esc(x[2]) || "&nbsp;") + "</small></dd></div>").join("") + "</dl>";
+  const next = Object.fromEntries(SERIES.map(k => [k[0], m ? Math.round(1000 * val(k[0]) / top) / 10 : 0]));
+  requestAnimationFrame(() => document.querySelectorAll("#tiles .track i").forEach(i => { i.style.width = next[i.dataset.k] + "%"; })); prevBars = next;
 }
 function renderLog(){
   if (!st || !st.log.length){ $("logbox").innerHTML = '<p class="note">No nights run yet.</p>'; return; }
@@ -446,14 +757,14 @@ function renderLog(){
 }
 function renderBrief(){
   if (!view) return; const v = view.validation;
-  $("p-brief").innerHTML = '<div style="display:flex;justify-content:flex-end"><button class="btn sm" id="copybrief">Copy brief</button></div>' + md(brief) + '<p class="' + (v.ok ? "ok" : "bad") + '">Rule check: ' + (v.ok ? "passed." : "failed. " + esc(v.violations.join("; "))) + "</p>" +
-    (v.traffic_warnings && v.traffic_warnings.length ? '<p class="bad">Traffic: ' + esc(v.traffic_warnings.join("; ")) + ".</p>" : "");
+  $("p-brief").innerHTML = '<div class="dochead"><p class="' + (v.ok ? "ok" : "bad") + '">Rule check: ' + (v.ok ? "passed." : "failed. " + esc(v.violations.join("; "))) + '</p><button class="btn sm" id="copybrief">Copy brief</button></div>' +
+    (v.traffic_warnings && v.traffic_warnings.length ? '<p class="bad">Traffic: ' + esc(v.traffic_warnings.join("; ")) + ".</p>" : "") + md(brief);
   $("copybrief").addEventListener("click", e => { navigator.clipboard.writeText(brief).then(() => { e.target.textContent = "Copied"; }).catch(() => { e.target.textContent = "Copy not allowed here"; }); });
 }
 function renderPlan(){
   if (!view){ $("p-plan").innerHTML = '<p class="note">No plan yet.</p>'; return; }
   let h = "";
-  for (const c of view.plan.cars){ h += "<h3>Car " + c.car + ": " + esc(c.scan_km) + " km scanned, " + esc(c.deadhead_km) + " km between jobs, back at " + esc(c.back_at) + "</h3>" +
+  for (const c of view.plan.cars){ h += '<h3><i class="sw" style="background:' + carCol(c.car) + '"></i>Car ' + c.car + ": " + esc(c.scan_km) + " km scanned, " + esc(c.deadhead_km) + " km between jobs, back at " + esc(c.back_at) + "</h3>" +
     '<div class="tw"><table><thead><tr><th>#</th><th>Arrive</th><th>Leave</th><th>Zone</th><th>Mode</th><th class="n">Km</th><th>Reason</th></tr></thead><tbody>';
     c.stops.forEach((s, k) => { h += "<tr><td>" + (k + 1) + "</td><td>" + esc(s.eta) + "</td><td>" + esc(s.leaves) + "</td><td>" + esc(s.zone) + (s.busy_corridors ? " (busy)" : "") + "</td><td>" + esc(s.mode === "active" ? "targeted" : "full zone") + '</td><td class="n">' + esc(s.scan_km) + "</td><td>" + esc(s.reason) + (s.sources && s.sources.length ? " [" + esc(s.sources.join(", ")) + "]" : "") + "</td></tr>"; });
     h += "</tbody></table></div>"; }
@@ -475,12 +786,13 @@ function renderFeed(){
   $("p-feed").innerHTML = h;
 }
 function renderChat(){
-  $("chatlog").innerHTML = chatMsgs.length ? chatMsgs.map(m => '<div class="msg ' + (m.role === "user" ? "user" : "bot") + '">' + (m.role === "user" ? esc(m.content) : md(m.content)) + "</div>").join("")
-    : '<p class="note">' + (view ? "Ask a question or give an instruction. The planner replans and tells you what it cost." : "Build a plan first. Then ask why a zone was chosen, give an instruction, or try a what-if.") + "</p>";
+  $("chatlog").innerHTML = (chatMsgs.length ? chatMsgs.map(m => '<div class="msg ' + (m.role === "user" ? "user" : "bot") + '">' + (m.role === "user" ? esc(m.content) : md(m.content)) + "</div>").join("")
+    : '<p class="note">' + (view ? "Ask a question or give an instruction. The planner replans and tells you what it cost." : "Build a plan first. Then ask why a zone was chosen, give an instruction, or try a what-if.") + "</p>") +
+    (chatBusy ? '<div class="msg bot pending">The planner is working on it.</div>' : "");
   const first = view && view.plan.cars[0] && view.plan.cars[0].stops[0], nb = first && (zones.find(q => q.zone === first.zone) || {}).neighbourhood, sugg = view ? [first ? "Why " + first.zone + "?" : null, nb ? "Skip " + nb + " tonight" : "Skip the north tonight", "What if we have 3 cars?"].filter(Boolean) : [];
   $("chips").innerHTML = sugg.map(q => '<button class="btn sm" type="button">' + esc(q) + "</button>").join("");
   $("chips").querySelectorAll("button").forEach(b => b.addEventListener("click", () => sendChat(b.textContent)));
-  $("p-chat").scrollTop = $("p-chat").scrollHeight;
+  $("chatlog").scrollTop = $("chatlog").scrollHeight;
 }
 function traceHtml(tr){
   if (!tr.length) return '<p class="note">After planning, this lists every step the planner took: each model call and each tool call, with what was asked and what came back.</p>';
@@ -516,7 +828,7 @@ function renderAll(){ badges(); MAP.setPlan(); renderTiles(); renderBrief(); ren
 
 /* ------------------------------------------------------------------ the agent */
 const short = (x, n = 1800) => { const s = typeof x === "string" ? x : JSON.stringify(x, null, 1); return s.length > n ? s.slice(0, n) + "\n… (" + (s.length - n) + " more characters)" : s; };
-function tools(app, tr){ return P.tools.map(t => ({name:t.name, description:t.description, inputSchema:t.input_schema, execute: async input => { const t0 = performance.now(), out = app.tool(t.name, input || {}); tr.push({kind:"tool", name:t.name, input:short(input || {}, 900), output:short(out), ms:performance.now() - t0}); return out; }})); }
+function tools(app, tr){ return P.tools.map(t => ({name:t.name, description:t.description, inputSchema:t.input_schema, execute: async input => { const t0 = performance.now(), out = app.tool(t.name, input || {}); tr.push({kind:"tool", name:t.name, input:short(input || {}, 900), output:short(out), ms:performance.now() - t0}); if (app === api && planning) agentStep("", t.name); return out; }})); }
 async function readPhotos(start, tr){            // Claude looks at each repair photo before the intake step
   const lim = await sample.limits().catch(() => null); if (!lim || !lim.images) return;
   for (const it of start.intake_payload.items.filter(i => i.photo_id && /^[a-z]+_\d\.png$/.test(i.photo_id)).slice(0, 3)){
@@ -560,30 +872,41 @@ async function chatWith(app, ctx, history, q, claude){
 
 /* ------------------------------------------------------------------ actions */
 async function planTonight(){
-  if (!api || (busy && !auto)) return false; setBusy(true); view = null; chatMsgs = []; brief = ""; trace = [];
+  if (!api || (busy && !auto)) return false; planning = true; justReported = false; setBusy(true); view = null; chatMsgs = []; brief = ""; trace = [];
+  $("activity").innerHTML = ""; const t0 = performance.now(); $("elapsed").textContent = ""; clearInterval(elapsedT); elapsedT = setInterval(() => { $("elapsed").textContent = "Working for " + Math.round((performance.now() - t0) / 1000) + " s"; }, 1000);
+  showTab("brief"); $("p-brief").innerHTML = '<p class="writing">The planner is reading today\'s feed. Its brief will be written here.</p>'; MAP.setPlan();
   try {
-    const r = await agentPlan(api, Number($("cars").value) || 2, {claude:useClaude(), onStatus:status, onText:({text}) => { $("p-brief").innerHTML = md(text); }, onSignals:(s, g) => { feed = s; signals = g; renderFeed(); }});
+    const r = await agentPlan(api, Number($("cars").value) || 2, {claude:useClaude(), onStatus:t => { status(t); agentStep(t); }, onText:({text}) => { $("p-brief").innerHTML = '<p class="writing">Claude is writing the brief.</p>' + md(text); }, onSignals:(s, g) => { feed = s; signals = g; renderFeed(); agentStep(s.items.length + " feed items read"); }});
     feed = r.start; signals = r.signals; view = r.view; brief = r.brief; trace = r.trace; plannerUsed = r.usedClaude ? "Claude" : "stand-in";
     status(r.usedClaude ? "Plan ready. Written by Claude, checked by the rule validator." : r.problem ? "Claude was not available (" + r.problem + "). Used the rule-based stand-in." : "Planned with the rule-based stand-in.");
-  } catch (e){ status("Planning failed: " + (e && e.message || e)); }
+  } catch (e){ status("Planning failed: " + (e && e.message || e)); $("p-brief").innerHTML = '<p class="bad">Planning failed. Press Plan tonight to try again.</p>'; }
+  planning = false; clearInterval(elapsedT);
   if (!auto) setBusy(false); renderAll(); return !!view;
 }
 async function sendChat(q){
-  if (busy || !view || !q.trim()) return; chatMsgs.push({role:"user", content:q}); renderChat(); setBusy(true);
-  const r = await chatWith(api, {brief, trace}, chatMsgs.slice(0, -1), q, useClaude()); view = r.view; chatMsgs.push({role:"assistant", content:r.reply}); setBusy(false); renderAll();
+  if (busy || !view || !q.trim()) return; chatMsgs.push({role:"user", content:q}); chatBusy = true; renderChat(); setBusy(true);
+  const r = await chatWith(api, {brief, trace}, chatMsgs.slice(0, -1), q, useClaude()); view = r.view; chatMsgs.push({role:"assistant", content:r.reply}); chatBusy = false; setBusy(false); renderAll();
 }
+/* How long the night takes on screen. Zero means no playback: straight to the report. */
+function nightMs(){ return REDUCED.matches ? 0 : auto ? autoShow : 22000; }
 function approve(){
-  if (!view || (busy && !auto)) return; st = api.approve({planner:plannerUsed, instructions:chatMsgs.filter(m => m.role === "user").length});
+  if (!view || night || (busy && !auto)) return Promise.resolve(); const dayRun = st.day;
+  st = api.approve({planner:plannerUsed, instructions:chatMsgs.filter(m => m.role === "user").length});
   const res = st.last_results, conf = res.filter(r => r.status === "ticket_confirmed"), fal = res.filter(r => r.status === "ticket_false"), again = res.filter(r => r.status === "rescan_needed");
-  view = null; feed = null; signals = []; chatMsgs = []; brief = "";
-  $("p-brief").innerHTML = "<h2>Night " + st.nights + " report</h2><ul><li><b>" + conf.length + " leak" + (conf.length === 1 ? "" : "s") + " confirmed</b>" + (conf.length ? ": " + esc(conf.map(r => r.zone).join(", ")) : "") + "</li><li>" + fal.length + " false alarm" + (fal.length === 1 ? "" : "s") + " sent a crew for nothing" + (fal.length ? ": " + esc(fal.map(r => r.zone).join(", ")) : "") +
+  const report = "<h2>Night " + st.nights + " report</h2><ul><li><b>" + conf.length + " leak" + (conf.length === 1 ? "" : "s") + " confirmed</b>" + (conf.length ? ": " + esc(conf.map(r => r.zone).join(", ")) : "") + "</li><li>" + fal.length + " false alarm" + (fal.length === 1 ? "" : "s") + " sent a crew for nothing" + (fal.length ? ": " + esc(fal.map(r => r.zone).join(", ")) : "") +
     "</li><li>" + again.length + " uncertain detection" + (again.length === 1 ? "" : "s") + " to re-scan" + (again.length ? ": " + esc(again.map(r => r.zone).join(", ")) : "") + '</li></ul><p class="note">' + (st.done ? "The simulation has finished. Press Restart to run it again." : "Confirmed leaks are marked on the map. Press <b>Plan tonight</b> for day " + st.day + ".") + "</p>";
-  status("Night " + st.nights + " done: " + conf.length + " found."); renderAll();
+  const finish = () => { night = null; view = null; feed = null; signals = []; chatMsgs = []; brief = ""; justReported = true; $("p-brief").innerHTML = report; showTab("brief");
+    status("Night " + st.nights + " done: " + conf.length + " found."); if (!auto) busy = false; renderAll(); };
+  const ms = nightMs(); if (!ms){ finish(); return Promise.resolve(); }
+  /* The night is already decided; the map now plays it back, and the report and results follow at the end. */
+  return new Promise(resolve => { night = {day:dayRun}; status("Night " + dayRun + " is running. The results follow at the end."); setBusy(true); badges();
+    MAP.start({ms, label:"Night " + dayRun, finds:st.found.filter(f => f.day === dayRun), onEnd:cancelled => { if (cancelled) night = null; else finish(); resolve(); }}); });
 }
 async function autoRun(){
-  if (auto){ auto = false; $("auto").textContent = "Start"; return; } if (!api || busy) return;
-  auto = true; $("auto").textContent = "Stop"; let n = Number($("autoN").value) || 3;
-  while (auto && n-- > 0 && st && !st.done){ if (!view && !(await planTonight())) break; if (!auto) break; await new Promise(r => setTimeout(r, useClaude() ? 400 : 120)); approve(); await new Promise(r => setTimeout(r, 60)); }
+  if (auto){ auto = false; $("auto").textContent = "Start"; syncState(); if (night) MAP.stop(); return; } if (!api || busy) return;
+  auto = true; $("auto").textContent = "Stop"; let n = Number($("autoN").value) || 3; const one = n === 1; autoShow = one ? 22000 : n <= 7 ? 7000 : 0; syncState();
+  while (auto && n-- > 0 && st && !st.done){ if (!view && !(await planTonight())) break; if (!auto) break;
+    if (one) status("Plan ready. Approving in a moment."); await sleep(one ? (useClaude() ? 6000 : 3000) : useClaude() ? 400 : 120); if (one && !auto) break; await approve(); await sleep(60); }
   auto = false; $("auto").textContent = "Start"; setBusy(false); renderAll();
 }
 async function runTests(withClaude){
@@ -602,8 +925,11 @@ async function runTests(withClaude){
   setBusy(false);
 }
 document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => showTab(b.dataset.t)));
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => showTab(b.dataset.go, true)));
 $("plan").addEventListener("click", planTonight); $("approve").addEventListener("click", approve); $("auto").addEventListener("click", autoRun);
-$("restart").addEventListener("click", () => { auto = false; st = api.reset(11); view = null; feed = null; signals = []; chatMsgs = []; brief = ""; trace = []; selZone = null; $("zonecard").style.display = "none"; $("p-brief").innerHTML = '<p class="note">Restarted. Press <b>Plan tonight</b>.</p>'; status("Restarted."); busy = false; renderAll(); });
+$("demo").addEventListener("click", () => { if (!auto) $("autoN").value = "1"; autoRun(); });
+$("again").addEventListener("click", () => $("restart").click());
+$("restart").addEventListener("click", () => { auto = false; MAP.stop(true); night = null; planning = false; justReported = false; chatBusy = false; clearInterval(elapsedT); prevBars = {}; st = api.reset(11); view = null; feed = null; signals = []; chatMsgs = []; brief = ""; trace = []; selZone = null; $("zonecard").style.display = "none"; $("p-brief").innerHTML = '<p class="note">Restarted. Press <b>Plan tonight</b>.</p>'; status("Restarted."); busy = false; renderAll(); });
 $("useclaude").addEventListener("change", badges); $("layer").addEventListener("change", () => MAP.setPlan()); $("cost").addEventListener("input", renderTiles);
 $("chatform").addEventListener("submit", e => { e.preventDefault(); const q = $("chatin").value; $("chatin").value = ""; sendChat(q); });
 
@@ -614,6 +940,7 @@ $("chatform").addEventListener("submit", e => { e.preventDefault(); const q = $(
     api = AquiraSim; st = api.reset(11); zones = api.zones(); P = api.prompts(); $("cars").value = st.cars;
     status("Ready. Press Plan tonight.");
   } catch (e){ status("The simulator could not start: " + (e && e.message || e)); }
+  if (window.innerHeight < 840 && window.innerWidth >= 1100) $("keyd").open = false;
   setBusy(false); MAP.resize(); renderEval(); renderAll();
 })();
 </script>

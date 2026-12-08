@@ -36,6 +36,15 @@ Division of labour:
 
 All parameters are at the top of `web/sim.js` (`CFG`). All are assumptions.
 
+## The page
+
+The map fills the screen and one floating panel on it always holds the next step of the daily loop
+(plan, review, run the night, report). Approving a plan plays the night on the map: the map turns
+navy, a clock runs from 21:00, the cars trace their routes and each confirmed leak appears when a
+car reaches it. The playback is display only; the night's results are computed by the simulator
+the moment the plan is approved. **Run hands-free** plans, pauses on the plan, approves and plays
+the night without further clicks, for demos. With reduced motion set, the playback is skipped.
+
 ## Setup and usage
 
 The page needs no install. Hosted version: see the project portfolio link. The LLM calls use the
